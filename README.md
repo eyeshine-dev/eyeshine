@@ -9,8 +9,13 @@
 <p align="center">
   <a href="https://eyeshine-dev.github.io/eyeshine/tutorial/1-first-baseline/">Tutorial: from kitten to tiger</a> ·
   <a href="https://eyeshine-dev.github.io/eyeshine/reference/configuration/">Reference</a> ·
-  <a href="https://eyeshine-dev.github.io/eyeshine/sample-report/">A real report</a> ·
-  <a href="https://eyeshine-dev.github.io/eyeshine/es/">Español</a> ·
+  <a href="https://eyeshine-dev.github.io/eyeshine/sample-report/">A real report</a>
+</p>
+
+<p align="center">
+  🌐 Website and tutorial in
+  <a href="https://eyeshine-dev.github.io/eyeshine/">English</a>,
+  <a href="https://eyeshine-dev.github.io/eyeshine/es/">Español</a> and
   <a href="https://eyeshine-dev.github.io/eyeshine/fr/">Français</a>
 </p>
 
