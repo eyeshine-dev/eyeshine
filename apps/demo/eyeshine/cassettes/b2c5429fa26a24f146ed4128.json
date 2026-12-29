@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "key": "b2c5429fa26a24f146ed4128",
+  "provider": "openai-compatible",
+  "model": "nemochonk-nano",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 17355 pixels differ (1.69%, allowed 0.00%) in 29 area(s); displacement region \"booking button\" not found within its maxShift.\nThe images show the 4 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ignore `[data-testid=clock]`\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "ca1e1db7980832bb7801ddb81e0c69708dcc88e7fc3a481dba97df91b7b20db3",
+      "a112bec8d8939481bcdb5092237366ef0a23d73b2c9a4fe2fe13563fa5f4b650",
+      "ef22c5ea7a23da4e45e14945b76c2bc3886b7ae1bebdaf76b0f54969dc92fd0f",
+      "113b9b4583924975e328d0895a27e96da75afd30096cba13bb820b747b81a0d3",
+      "d2bbc1040e43ac65c01b70bb21488a2ab889ffa740831be70a7a095132d41bd9",
+      "77e1ae68f29fdf834369cdc5b5b80a2b08d9dc3414f7cb41a6bece7427cd2691",
+      "a95c724b1e800ee05fe6581c41761a4e7e59490193708728beab718063e8aeed",
+      "9e0c1e83c196e26e284e4c9fb2b40c983c693e46aedd8a5621e54ffaa4466555",
+      "56e5100b7d2e7c501c4fe822715e61f8ca3260ead75cfd99a9981b43d22aee6a",
+      "3a736200643c736dd742cf759f458c15400984b27220ad1ff9b64e790ee267a2",
+      "1ae32e5e4de8aff333ac2286471301bc0ce2c619da8be283c212d042bf8c4059",
+      "9c3dc3faa1b21496fbb70e0f243aea16e063361455b6f8c022993e406b6cf786",
+      "5da11c1f1945312dd8c13cf382ffdc76403facd7a1feb5227c11584ee745d8f7"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"displacement\",\n  \"confidence\": 0.98,\n  \"explanation\": \"The menu rows are vertically shifted in the actual screenshot: the diff shows duplicate Brownie and Apple pie labels and prices, and the row separators also move. The booking button displacement could not be matched within its allowed shift.\"\n}",
+    "usage": {
+      "inputTokens": 1944,
+      "outputTokens": 385
+    }
+  },
+  "recordedAt": "2026-12-28T15:51:13.380Z"
+}

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "key": "f3061df5604ef92b5fb5f31f",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 287 pixels differ (0.02%, allowed 0.00%) in 7 area(s).\nThe images show the 4 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ai \"clock\"\n- ai \"promotion\"\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "d7365a7d91475aad058762d8ecdb14a52cf7ea6b2984df172ebbd134d3870589",
+      "afd0b47302136bdc4c6d8b2cebc1e34b8b677c8366141fb095111f72beec31b9",
+      "c22605a41af2b36640ef7e4f160ebc6238870c3bcfe1f930c6df168ad46dc3a2",
+      "56175a77b78f22e7fdc702aa65380cb7f2145fe59500aba92a98e6c4502144f9",
+      "a8ceaa0136c23f0c100f662f22c64a952316d4d6e78ce97f419c3a8524a76fe3",
+      "cd8bfc34bd6857374c324631bc16611efd3bb4fc928265d5afca95e79e069e24",
+      "ef669ddc7e0903b0a327dd9593761067ae4b7a1c417bcc9ee29b772c3fe73194",
+      "ea04d70a8166d952db6c82e14909b710519c2f3467578bca7941408e4b85a18e",
+      "b957800a8146e798f00bd7e74a26cdf246a4fda4ff71ace8f312088b2bd3d4cd",
+      "2dd9dd7bb56fd8a8558bde84dc55392bdc93c8ff76a2a9f351fa8c57cb9c234d",
+      "6716a5cd7b0306801ecea39bc1f72769886aedd5d59124ab3e8e6ceb4e276c57",
+      "5067afe74e273d3a44e6834f07aafb0bbd556d5152f6e8354a30b643ecd78f70",
+      "f5d37b2910796aac2de2cc2dab1c285fbba916be597add6645ac18af73e22492"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": true,\n  \"category\": \"rendering-noise\",\n  \"confidence\": 0.85,\n  \"explanation\": \"The 287 differing pixels are concentrated at text edges (anti-aliasing/sub-pixel rendering) in all four areas. The overview confirms the only content changes are the clock and promotion banner, which are covered by passed AI region rules.\"\n}",
+    "usage": {
+      "inputTokens": 1859,
+      "outputTokens": 391
+    }
+  },
+  "recordedAt": "2026-12-14T12:36:53.856Z"
+}

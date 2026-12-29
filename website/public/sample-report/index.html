@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-FoJRCFK29k+06Nir0V9upVoTgvPWFVScVNjJp3wRvTE='; object-src 'none'; base-uri 'none'">
+<title>eyeshine report — 20261229-140742-bfcd</title>
+<style>
+
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fa;color:#1f2328;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+header,main{max-width:1000px;margin:0 auto;padding:16px 24px}
+header{background:#fff;border-bottom:1px solid #d0d7de}
+h1{margin:0 0 4px;font-size:1.4em}
+.summary{margin:8px 0 0}
+.count{display:inline-block;margin:0 6px 6px 0;padding:2px 10px;border-radius:999px;background:#dbe7fd;color:#1a4fb8;font-size:.85em;font-weight:600}
+.count-passed{background:#d7f0dc;color:#12602a}
+.count-failed,.count-error,.count-aiRejected,.count-rejected{background:#fbdcdc;color:#a61b1b}
+.count-aiRescued{background:#fdeecd;color:#7a4a00}
+.count-pending{background:#eee3fb;color:#5b21b6}
+.check{margin:16px 0;padding:16px;background:#fff;border:1px solid #d0d7de;border-left:4px solid #8b949e;border-radius:8px}
+.status-passed{border-left-color:#1e7e34}
+.status-new{border-left-color:#1a56db}
+.status-failed,.status-error,.status-ai-rejected{border-left-color:#c62828}
+.status-ai-rescued{border-left-color:#b26a00}
+.check h2{margin:0 0 8px;font-size:1.1em}
+.badge{display:inline-block;padding:1px 10px;border-radius:999px;background:#57606a;color:#fff;font-size:.75em;font-weight:700;letter-spacing:.02em;vertical-align:middle}
+.badge-passed{background:#1e7e34}
+.badge-new{background:#1a56db}
+.badge-failed,.badge-error,.badge-ai-rejected{background:#c62828}
+.badge-ai-rescued{background:#965800}
+.test{margin:4px 0;color:#57606a;font-size:.9em}
+.message{margin:8px 0;white-space:pre-wrap}
+.warning{margin:8px 0;color:#7a4a00}
+.images{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+figure{margin:0;flex:1 1 260px;min-width:0}
+figcaption{margin-bottom:4px;color:#57606a;font-size:.85em}
+.images img{max-width:100%;height:auto;border:1px solid #d0d7de;border-radius:4px}
+table.regions{margin-top:12px;border-collapse:collapse;font-size:.9em}
+.regions th,.regions td{padding:4px 10px;border:1px solid #d0d7de;text-align:left}
+.regions th{background:#f6f8fa}
+.verdicts{margin:12px 0 0}
+.verdicts h3{margin:0 0 6px;font-size:.95em}
+.verdicts ol{margin:0;padding-left:20px}
+.verdict{margin:6px 0;padding:6px 10px;border-radius:6px;background:#f6f8fa}
+.verdict span{display:inline-block;margin-right:8px;font-size:.85em}
+.verdict-target{font-weight:700}
+.verdict-decision{padding:0 8px;border-radius:999px;color:#fff;background:#57606a}
+.verdict-equivalent .verdict-decision{background:#1e7e34}
+.verdict-different .verdict-decision{background:#c62828}
+.verdict-error .verdict-decision{background:#965800}
+.verdict-category,.verdict-confidence,.verdict-meta{color:#57606a}
+.verdict p{margin:4px 0}
+.verdict-meta{font-size:.8em}
+.review{margin:8px 0;padding:6px 10px;border-radius:6px;background:#fdeecd;color:#7a4a00}
+.review-approve,.review-update{background:#d7f0dc;color:#12602a}
+.review-reject{background:#fbdcdc;color:#a61b1b}
+.empty,.left-out{color:#57606a}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1000px);justify-content:center;align-items:start}
+.layout>main{margin:0}
+body:has(.layout) header{max-width:1300px}
+.index{position:sticky;top:0;max-height:100vh;overflow:auto;padding:0 0 24px;font-size:.9em;overscroll-behavior:contain}
+.search{position:sticky;top:0;z-index:1;padding:16px 12px 8px;background:#f6f8fa}
+.search input{width:100%;padding:7px 10px;border:1px solid #8b949e;border-radius:6px;background:#fff;color:inherit;font:inherit}
+.search input:focus-visible,.index a:focus-visible{outline:2px solid #1a56db;outline-offset:1px}
+.found{min-height:1.5em;margin:4px 0 0;color:#57606a;font-size:.9em}
+.group{margin:12px 0 0;padding:0 12px}
+.group h2{margin:0 0 4px;font-size:1em}
+.group h2::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#8b949e}
+.group.status-passed h2::before{background:#1e7e34}
+.group.status-new h2::before{background:#1a56db}
+.group.status-failed h2::before,.group.status-error h2::before,.group.status-ai-rejected h2::before{background:#c62828}
+.group.status-ai-rescued h2::before{background:#b26a00}
+.number{color:#57606a;font-weight:400}
+.index ul{margin:0;padding:0;list-style:none}
+.index a{display:block;padding:4px 8px;border-left:2px solid #d0d7de;color:#1f2328;text-decoration:none;overflow-wrap:anywhere}
+.index a:hover{background:#eaeef2}
+.index a[aria-current]{border-left-color:#1a56db;background:#dbe7fd}
+.check{scroll-margin-top:16px}
+.check:target{box-shadow:0 0 0 2px #1a56db}
+.to-index{display:none;float:right;color:#1a56db;font-size:.85em}
+[hidden]{display:none!important}
+@media (max-width:900px){
+.layout{grid-template-columns:minmax(0,1fr)}
+.index{position:static;max-height:50vh;border-bottom:1px solid #d0d7de}
+.layout .to-index{display:inline}
+}
+@media print{
+.index,.to-index{display:none}
+.layout{display:block}
+}
+
+</style>
+</head>
+<body>
+<header>
+<h1>eyeshine report — 20261229-140742-bfcd</h1>
+<p class="summary"><span class="count count-passed">4 passed</span> <span class="count count-aiRescued">1 ai-rescued</span> <span class="count count-aiRejected">2 ai-rejected</span> <span class="count count-pending">1 pending review</span></p>
+</header>
+<div class="layout">
+<nav class="index" id="index" aria-label="Checks">
+<form class="search" role="search" hidden>
+<input type="search" name="q" placeholder="Search checks" aria-label="Search checks" autocomplete="off" spellcheck="false">
+<p class="found" role="status"></p>
+</form>
+<section class="group status-ai-rejected">
+<h2>ai-rejected <span class="number">2</span></h2>
+<ul>
+<li data-text="menu menu menu page page e2e/playwright/.features-gen/menu.feature.spec.js menu--menu--menu-page--page"><a href="#check-menu--menu--menu-page--page">menu › menu › menu page · page</a></li>
+<li data-text="visit visit from the menu to a table visit--visit--from-the-menu-to-a-table e2e/playwright/.features-gen/visit.feature.spec.js visit--visit--from-the-menu-to-a-table"><a href="#check-visit--visit--from-the-menu-to-a-table">visit › visit › from the menu to a table</a></li>
+</ul>
+</section>
+<section class="group status-ai-rescued">
+<h2>ai-rescued <span class="number">1</span></h2>
+<ul>
+<li data-text="home home whole page with ai rules for the clock and the promotion page e2e/playwright/.features-gen/home.feature.spec.js home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page"><a href="#check-home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page">home › home › whole page with AI rules for the clock and the promotion · page</a></li>
+</ul>
+</section>
+<section class="group status-passed">
+<h2>passed <span class="number">4</span></h2>
+<ul>
+<li data-text="book booking booking form form e2e/playwright/.features-gen/book.feature.spec.js book--booking--booking-form--form"><a href="#check-book--booking--booking-form--form">book › booking › booking form · form</a></li>
+<li data-text="book booking confirmation after booking confirmation e2e/playwright/.features-gen/book.feature.spec.js book--booking--confirmation-after-booking--confirmation"><a href="#check-book--booking--confirmation-after-booking--confirmation">book › booking › confirmation after booking · confirmation</a></li>
+<li data-text="home home a resident&#39;s card milo e2e/playwright/.features-gen/home.feature.spec.js home--home--a-resident-s-card--milo"><a href="#check-home--home--a-resident-s-card--milo">home › home › a resident&#39;s card · milo</a></li>
+<li data-text="menu menu header with a tolerant clock header e2e/playwright/.features-gen/menu.feature.spec.js menu--menu--header-with-a-tolerant-clock--header"><a href="#check-menu--menu--header-with-a-tolerant-clock--header">menu › menu › header with a tolerant clock · header</a></li>
+</ul>
+</section>
+</nav>
+<main>
+<article class="check status-ai-rejected" id="check-menu--menu--menu-page--page">
+<a class="to-index" href="#index">↑ Index</a>
+<h2>menu--menu--menu-page--page <span class="badge badge-ai-rejected">ai-rejected</span></h2>
+<p class="test">menu › menu › menu page</p>
+<p class="message">Screenshot &quot;menu--menu--menu-page--page&quot;: 66 pixels differ (0.0064%, allowed 0.00%) in 1 area(s); AI confirmed the change: The Latte price changed from €2.90 in the baseline to €3.10 in the actual screenshot. This is a visible price change not covered by any declared dynamic region.</p>
+<div class="images">
+<figure><figcaption>Baseline</figcaption><img src="menu--menu--menu-page--page.chromium/baseline.png" alt="Baseline of menu--menu--menu-page--page" width="1280" height="800" loading="lazy"></figure>
+<figure><figcaption>Actual</figcaption><img src="menu--menu--menu-page--page.chromium/actual.png" alt="Actual of menu--menu--menu-page--page" width="1280" height="800" loading="lazy"></figure>
+<figure><figcaption>Diff</figcaption><img src="menu--menu--menu-page--page.chromium/diff.png" alt="Diff of menu--menu--menu-page--page" width="1280" height="800" loading="lazy"></figure>
+</div>
+<table class="regions">
+<tr><th>Region</th><th>Type</th><th>Result</th><th>Diff</th></tr>
+<tr><td>[data-testid=clock]</td><td>ignore</td><td>pass</td><td>21.02%</td></tr>
+<tr><td>booking button</td><td>displacement</td><td>pass</td><td>0.00%</td></tr>
+</table>
+<section class="verdicts">
+<h3>AI verdicts</h3>
+<ol>
+<li class="verdict verdict-different"><span class="verdict-target">Whole screenshot</span><span class="verdict-decision">different</span><span class="verdict-confidence">0.97</span><span class="verdict-category">content-change</span><p class="verdict-explanation">The Latte price changed from €2.90 in the baseline to €3.10 in the actual screenshot. This is a visible price change not covered by any declared dynamic region.</p><p class="verdict-meta">replay/replay · cached</p></li>
+</ol>
+</section>
+</article>
+<article class="check status-ai-rejected" id="check-visit--visit--from-the-menu-to-a-table">
+<a class="to-index" href="#index">↑ Index</a>
+<h2>visit--visit--from-the-menu-to-a-table <span class="badge badge-ai-rejected">ai-rejected</span></h2>
+<p class="test">visit › visit › from the menu to a table</p>
+<p class="message">Screenshot &quot;visit--visit--from-the-menu-to-a-table&quot;: 66 pixels differ (0.0064%, allowed 0.00%) in 1 area(s); AI confirmed the change: The Latte price changed from €2.90 in the baseline to €3.10 in the actual screenshot. This is a visible price change not covered by any declared dynamic region.</p>
+<div class="images">
+<figure><figcaption>Baseline</figcaption><img src="visit--visit--from-the-menu-to-a-table.chromium/baseline.png" alt="Baseline of visit--visit--from-the-menu-to-a-table" width="1280" height="800" loading="lazy"></figure>
+<figure><figcaption>Actual</figcaption><img src="visit--visit--from-the-menu-to-a-table.chromium/actual.png" alt="Actual of visit--visit--from-the-menu-to-a-table" width="1280" height="800" loading="lazy"></figure>
+<figure><figcaption>Diff</figcaption><img src="visit--visit--from-the-menu-to-a-table.chromium/diff.png" alt="Diff of visit--visit--from-the-menu-to-a-table" width="1280" height="800" loading="lazy"></figure>
+</div>
+<table class="regions">
+<tr><th>Region</th><th>Type</th><th>Result</th><th>Diff</th></tr>
+<tr><td>[data-testid=clock]</td><td>ignore</td><td>pass</td><td>21.02%</td></tr>
+<tr><td>booking button</td><td>displacement</td><td>pass</td><td>0.00%</td></tr>
+</table>
+<section class="verdicts">
+<h3>AI verdicts</h3>
+<ol>
+<li class="verdict verdict-different"><span class="verdict-target">Whole screenshot</span><span class="verdict-decision">different</span><span class="verdict-confidence">0.97</span><span class="verdict-category">content-change</span><p class="verdict-explanation">The Latte price changed from €2.90 in the baseline to €3.10 in the actual screenshot. This is a visible price change not covered by any declared dynamic region.</p><p class="verdict-meta">replay/replay · cached</p></li>
+</ol>
+</section>
+</article>
+<article class="check status-ai-rescued" id="check-home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page">
+<a class="to-index" href="#index">↑ Index</a>
+<h2>home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page <span class="badge badge-ai-rescued">ai-rescued</span></h2>
+<p class="test">home › home › whole page with AI rules for the clock and the promotion</p>
+<p class="message">Screenshot &quot;home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page&quot;: AI rescued (0.85): The 287 differing pixels are concentrated at text edges (anti-aliasing/sub-pixel rendering) in all four areas. The overview confirms the only content changes are the clock and promotion banner, whi... — needs review</p>
+<div class="images">
+<figure><figcaption>Baseline</figcaption><img src="home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page.chromium/baseline.png" alt="Baseline of home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page" width="1280" height="912" loading="lazy"></figure>
+<figure><figcaption>Actual</figcaption><img src="home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page.chromium/actual.png" alt="Actual of home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page" width="1280" height="912" loading="lazy"></figure>
+<figure><figcaption>Diff</figcaption><img src="home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page.chromium/diff.png" alt="Diff of home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page" width="1280" height="912" loading="lazy"></figure>
+</div>
+<table class="regions">
+<tr><th>Region</th><th>Type</th><th>Result</th><th>Diff</th></tr>
+<tr><td>clock</td><td>ai</td><td>pass</td><td>21.02%</td></tr>
+<tr><td>promotion</td><td>ai</td><td>pass</td><td>2.11%</td></tr>
+<tr><td>booking button</td><td>displacement</td><td>pass</td><td>0.00%</td></tr>
+</table>
+<p class="review review-pending">Pending review: decide in the review UI, or with <code>eyeshine update|approve|reject home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page</code>.</p>
+<section class="verdicts">
+<h3>AI verdicts</h3>
+<ol>
+<li class="verdict verdict-equivalent"><span class="verdict-target">Region &quot;clock&quot;</span><span class="verdict-decision">equivalent</span><span class="verdict-confidence">0.97</span><span class="verdict-category">dynamic-content</span><p class="verdict-explanation">The clock text changed from 09:30:00 to 17:45:12, but both are valid HH:MM:SS times with identical font, colour and style, which the rule explicitly allows.</p><p class="verdict-meta">replay/replay · cached</p></li>
+<li class="verdict verdict-equivalent"><span class="verdict-target">Region &quot;promotion&quot;</span><span class="verdict-decision">equivalent</span><span class="verdict-confidence">0.95</span><span class="verdict-category">dynamic-content</span><p class="verdict-explanation">The promotion text changed from &#39;Today: 10% off all cakes&#39; to &#39;Today: 15% off cheesecake&#39;, but both are valid café promotions, which the rule explicitly allows.</p><p class="verdict-meta">replay/replay · cached</p></li>
+<li class="verdict verdict-equivalent"><span class="verdict-target">Whole screenshot</span><span class="verdict-decision">equivalent</span><span class="verdict-confidence">0.85</span><span class="verdict-category">rendering-noise</span><p class="verdict-explanation">The 287 differing pixels are concentrated at text edges (anti-aliasing/sub-pixel rendering) in all four areas. The overview confirms the only content changes are the clock and promotion banner, which are covered by passed AI region rules.</p><p class="verdict-meta">replay/replay · cached</p></li>
+</ol>
+</section>
+</article>
+<article class="check status-passed" id="check-book--booking--booking-form--form">
+<a class="to-index" href="#index">↑ Index</a>
+<h2>book--booking--booking-form--form <span class="badge badge-passed">passed</span></h2>
+<p class="test">book › booking › booking form</p>
+<p class="message">Screenshot &quot;book--booking--booking-form--form&quot;: matches baseline; AI accepted 1 region(s)</p>
+<div class="images">
+<figure><figcaption>Baseline</figcaption><img src="book--booking--booking-form--form.chromium/baseline.png" alt="Baseline of book--booking--booking-form--form" width="480" height="466" loading="lazy"></figure>
+<figure><figcaption>Actual</figcaption><img src="book--booking--booking-form--form.chromium/actual.png" alt="Actual of book--booking--booking-form--form" width="480" height="466" loading="lazy"></figure>
+<figure><figcaption>Diff</figcaption><img src="book--booking--booking-form--form.chromium/diff.png" alt="Diff of book--booking--booking-form--form" width="480" height="466" loading="lazy"></figure>
+</div>
+<table class="regions">
+<tr><th>Region</th><th>Type</th><th>Result</th><th>Diff</th></tr>
+<tr><td>[data-testid=clock]</td><td>ignore</td><td>pass</td><td>0.00%</td></tr>
+<tr><td>booking button</td><td>displacement</td><td>pass</td><td>0.00%</td></tr>
+<tr><td>date</td><td>ai</td><td>pass</td><td>0.32%</td></tr>
+</table>
+<section class="verdicts">
+<h3>AI verdicts</h3>
+<ol>
+<li class="verdict verdict-equivalent"><span class="verdict-target">Region &quot;date&quot;</span><span class="verdict-decision">equivalent</span><span class="verdict-confidence">0.95</span><span class="verdict-category">dynamic-content</span><p class="verdict-explanation">The date value changed from 12/14/2026 to 12/15/2026, which the rule permits since any valid date is acceptable. The field&#39;s style, border, calendar icon, and font remain unchanged.</p><p class="verdict-meta">replay/replay · cached</p></li>
+</ol>
+</section>
+</article>
+<article class="check status-passed" id="check-book--booking--confirmation-after-booking--confirmation">
+<a class="to-index" href="#index">↑ Index</a>
+<h2>book--booking--confirmation-after-booking--confirmation <span class="badge badge-passed">passed</span></h2>
+<p class="test">book › booking › confirmation after booking</p>
+<p class="message">Matches baseline</p>
+<div class="images">
+<figure><figcaption>Baseline</figcaption><img src="book--booking--confirmation-after-booking--confirmation.chromium/baseline.png" alt="Baseline of book--booking--confirmation-after-booking--confirmation" width="480" height="24" loading="lazy"></figure>
+<figure><figcaption>Actual</figcaption><img src="book--booking--confirmation-after-booking--confirmation.chromium/actual.png" alt="Actual of book--booking--confirmation-after-booking--confirmation" width="480" height="24" loading="lazy"></figure>
+</div>
+<table class="regions">
+<tr><th>Region</th><th>Type</th><th>Result</th><th>Diff</th></tr>
+<tr><td>[data-testid=clock]</td><td>ignore</td><td>pass</td><td>0.00%</td></tr>
+<tr><td>[data-testid=date]</td><td>ignore</td><td>pass</td><td>0.00%</td></tr>
+<tr><td>booking button</td><td>displacement</td><td>pass</td><td>0.00%</td></tr>
+</table>
+</article>
+<article class="check status-passed" id="check-home--home--a-resident-s-card--milo">
+<a class="to-index" href="#index">↑ Index</a>
+<h2>home--home--a-resident-s-card--milo <span class="badge badge-passed">passed</span></h2>
+<p class="test">home › home › a resident&#39;s card</p>
+<p class="message">Matches baseline</p>
+<div class="images">
+<figure><figcaption>Baseline</figcaption><img src="home--home--a-resident-s-card--milo.chromium/baseline.png" alt="Baseline of home--home--a-resident-s-card--milo" width="336" height="269" loading="lazy"></figure>
+<figure><figcaption>Actual</figcaption><img src="home--home--a-resident-s-card--milo.chromium/actual.png" alt="Actual of home--home--a-resident-s-card--milo" width="336" height="269" loading="lazy"></figure>
+</div>
+<table class="regions">
+<tr><th>Region</th><th>Type</th><th>Result</th><th>Diff</th></tr>
+<tr><td>[data-testid=clock]</td><td>ignore</td><td>pass</td><td>0.00%</td></tr>
+<tr><td>booking button</td><td>displacement</td><td>pass</td><td>0.00%</td></tr>
+</table>
+</article>
+<article class="check status-passed" id="check-menu--menu--header-with-a-tolerant-clock--header">
+<a class="to-index" href="#index">↑ Index</a>
+<h2>menu--menu--header-with-a-tolerant-clock--header <span class="badge badge-passed">passed</span></h2>
+<p class="test">menu › menu › header with a tolerant clock</p>
+<p class="message">Matches baseline</p>
+<div class="images">
+<figure><figcaption>Baseline</figcaption><img src="menu--menu--header-with-a-tolerant-clock--header.chromium/baseline.png" alt="Baseline of menu--menu--header-with-a-tolerant-clock--header" width="1100" height="72" loading="lazy"></figure>
+<figure><figcaption>Actual</figcaption><img src="menu--menu--header-with-a-tolerant-clock--header.chromium/actual.png" alt="Actual of menu--menu--header-with-a-tolerant-clock--header" width="1100" height="72" loading="lazy"></figure>
+<figure><figcaption>Diff</figcaption><img src="menu--menu--header-with-a-tolerant-clock--header.chromium/diff.png" alt="Diff of menu--menu--header-with-a-tolerant-clock--header" width="1100" height="72" loading="lazy"></figure>
+</div>
+<table class="regions">
+<tr><th>Region</th><th>Type</th><th>Result</th><th>Diff</th></tr>
+<tr><td>booking button</td><td>displacement</td><td>pass</td><td>0.00%</td></tr>
+<tr><td>clock</td><td>tolerance</td><td>pass</td><td>21.02%</td></tr>
+</table>
+</article>
+</main>
+</div>
+<script>
+(() => {
+  const form = document.querySelector(".search");
+  if (!form) return;
+  const input = form.elements.q;
+  const found = form.querySelector(".found");
+  const entries = [...document.querySelectorAll(".index li")];
+  const checks = [...document.querySelectorAll("main > .check")];
+  const groups = [...document.querySelectorAll(".group")];
+  const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  const search = () => {
+    const words = plain(input.value).split(/\s+/).filter(Boolean);
+    let count = 0;
+    entries.forEach((entry, i) => {
+      const match = words.every((word) => entry.dataset.text.includes(word));
+      entry.hidden = checks[i].hidden = !match;
+      if (match) count++;
+    });
+    for (const group of groups) {
+      const visible = group.querySelectorAll("li:not([hidden])").length;
+      group.hidden = visible === 0;
+      group.querySelector(".number").textContent = visible;
+    }
+    found.textContent = words.length === 0 ? "" : count === 0 ? "No check matches" : count + " of " + checks.length;
+  };
+  input.addEventListener("input", () => {
+    search();
+    scrollTo(0, 0);
+  });
+  // Enter goes to the first result.
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    document.querySelector(".index li:not([hidden]) a")?.click();
+  });
+  addEventListener("keydown", (event) => {
+    if (event.key === "/" && event.target !== input && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      input.focus();
+      input.select();
+    } else if (event.key === "Escape" && event.target === input) {
+      input.value = "";
+      search();
+    }
+  });
+  form.hidden = false;
+  search(); // A browser can keep the text of the box when the page is reloaded.
+
+  // Marks in the index the check that is being read.
+  const links = entries.map((entry) => entry.querySelector("a"));
+  let current;
+  const mark = () => {
+    const i = checks.findIndex((check) => !check.hidden && check.getBoundingClientRect().bottom > 80);
+    if (links[i] === current) return;
+    current?.removeAttribute("aria-current");
+    current = links[i];
+    if (!current) return;
+    current.setAttribute("aria-current", "true");
+    const index = document.querySelector(".index");
+    const box = index.getBoundingClientRect();
+    const at = current.getBoundingClientRect();
+    if (at.top < box.top + form.offsetHeight || at.bottom > box.bottom)
+      index.scrollTop += at.top - box.top - box.height / 2;
+  };
+  let waiting = false;
+  addEventListener("scroll", () => {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => {
+      waiting = false;
+      mark();
+    });
+  }, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+name: Bug
+description: Something does not work as the documentation says
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: And what you expected instead. The message of the check and the images of the report help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: The smallest test and configuration that show it. Remove keys and private data, also from the images.
+    validations:
+      required: true
+  - type: dropdown
+    id: runner
+    attributes:
+      label: Where
+      options:
+        - Playwright
+        - Cypress
+        - Pull requests (GitHub Actions)
+        - Review UI
+        - Command line
+        - MCP server
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: eyeshine, the test runner, Node.js, the browser and the operating system.
+      placeholder: eyeshine 1.0.0, Playwright 1.66, Node.js 24, Chromium, macOS 26
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: Only when the AI is involved.

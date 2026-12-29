@@ -1,0 +1,41 @@
+---
+title: Qué sale de tu equipo
+description: Qué envía eyeshine, a quién, y cómo dejar fuera los datos sensibles.
+---
+
+eyeshine no tiene servidor, ni cuentas, ni telemetría. Solo hace las conexiones que tú configuras.
+
+## Sin modelo
+
+No sale nada de tu equipo. Las capturas, las baselines y los informes son archivos de tu proyecto, y la interfaz de revisión solo responde a tu propio ordenador.
+
+## Con modelo
+
+eyeshine envía imágenes a la dirección que configures, y solo cuando una comprobación difiere de su baseline:
+
+- **Regiones de IA:** la región con un pequeño margen, antes y después, más la imagen de sus diferencias y tu regla.
+- **Rescates y explicaciones:** las zonas que han cambiado, antes y después. Los rescates añaden una **copia reducida de la captura completa**.
+
+Con un modelo local, todo eso se queda en tu ordenador. Con uno en la nube, a esas imágenes se les aplican las condiciones del proveedor.
+
+Con GitHub Copilot, si tu plan es individual, gratuito o no, GitHub puede entrenar sus modelos con las imágenes, salvo que [lo desactives](https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies). Viajan a través del SDK de Microsoft, que es un programa aparte. eyeshine desactiva la telemetría de sus sesiones, pero el SDK guarda un identificador de tu ordenador en tu carpeta de caché.
+
+:::caution[Ignorar no es ocultar]
+Una región `ignore` no cuenta en la comparación, pero puede aparecer en las imágenes que se envían. Si algo no debe salir nunca, ocúltalo antes de la captura:
+
+```ts title="eyeshine.config.ts"
+export default defineConfig({
+  stabilize: { hide: ["#customer-name", ".iban"] },
+});
+```
+
+Mejor todavía: haz las pruebas con datos inventados.
+:::
+
+## En GitHub
+
+Con la acción, las imágenes de las comprobaciones que no han pasado se guardan en una rama de **tu** repositorio, `eyeshine-images`. Si el repositorio es público, ellas también. `images: "false"` lo desactiva.
+
+## Esta web
+
+No usa cookies ni analítica. Solo recuerda, en tu navegador, el tema y las pestañas que eliges.

@@ -1,0 +1,20 @@
+{
+  "accept": {
+    "equivalent": true,
+    "category": "dynamic-content",
+    "confidence": 0.99,
+    "explanation": "The text changed from a two-flat-whites-for-the-price-of-one deal to free carrot cake with any large coffee. Both are café offers, so the rule permits the change."
+  },
+  "reject": {
+    "equivalent": false,
+    "category": "content-change",
+    "confidence": 0.99,
+    "explanation": "The café discount was replaced with a closing notice: \"Closed until Monday: the cats are on holiday.\" The rule explicitly disallows closing notices."
+  },
+  "rescue": {
+    "equivalent": true,
+    "category": "rendering-noise",
+    "confidence": 0.96,
+    "explanation": "Outside the ignored clock and offer regions, the visible content and layout are unchanged; the remaining differences are limited to text anti-aliasing and sub-pixel rendering."
+  }
+}

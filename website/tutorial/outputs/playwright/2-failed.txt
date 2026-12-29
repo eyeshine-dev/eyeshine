@@ -1,0 +1,3 @@
+eyeshine: 1 check — 1 failed
+  ✗ menu--price-list--page: Screenshot "menu--price-list--page" does not match: 60 pixels differ (0.0065%, allowed 0.00%) in 1 area(s)
+Run: ~/cat-cafe/.eyeshine/runs/20261229-111314-4609

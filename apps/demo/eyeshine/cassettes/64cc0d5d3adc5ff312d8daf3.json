@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "key": "64cc0d5d3adc5ff312d8daf3",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 11910 pixels differ (1.02%, allowed 0.00%) in 2 area(s); displacement region \"booking button\" not found within its maxShift.\nThe images show the 2 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ai \"clock\"\n- ai \"promotion\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "2ee0e26ae6417ffc77b99fd788d5b29dbb96da06d4242e7f07e984b674b4d612",
+      "2f299ecac2cfdb7445e2b0786feb8fb2bc0dda6112ebf4cc9010e8f88b2d2f0c",
+      "82c4331ad134a3a1aa3b5ef6e50370147360a3d6f08367ebb4f08bc2b39aefff",
+      "f56be430308e6a5033246d0c61fc8743fb252b5b14afbc340b6f85cc53272893",
+      "03afd14268c411697299e963d6abd37b73b700c5d3bdd0270ed0154983fa70d1",
+      "2b3fc2a3f45dbec1510b944d32fbf79b4c2c28705ee694d861f88d7ea76acbc5",
+      "cac0beeeccad0a7b80c2ac310a2c395399c450ca0746c3c22f2696eb73c4aba2"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"displacement\",\n  \"confidence\": 0.97,\n  \"explanation\": \"The orange 'Book a table' button moved from its baseline position (area 2) to a new location overlapping the resident text (area 1), exceeding the allowed shift for the booking-button region.\"\n}",
+    "usage": {
+      "inputTokens": 1333,
+      "outputTokens": 342
+    }
+  },
+  "recordedAt": "2026-12-14T13:15:58.458Z"
+}

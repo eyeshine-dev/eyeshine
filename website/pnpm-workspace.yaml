@@ -1,0 +1,2 @@
+# The website is its own pnpm root: working on the library never installs Astro (nor needs its newer Node.js).
+packages: []

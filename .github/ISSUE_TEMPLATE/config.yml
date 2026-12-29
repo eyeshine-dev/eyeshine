@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/eyeshine-dev/eyeshine/security/advisories/new
+    about: Please report it in private, not in an issue.
+  - name: Documentation
+    url: https://eyeshine-dev.github.io/eyeshine/
+    about: The tutorial and the reference, in English, Spanish and French.

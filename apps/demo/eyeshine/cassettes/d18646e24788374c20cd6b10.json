@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "key": "d18646e24788374c20cd6b10",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: screenshot size changed from 336x269 to 336x273.\nThe images show an overview of both screenshots.\nThe screenshot changed size from 336x269 to 336x273 pixels. A size change means\nthat something became bigger, smaller, was added or was removed (for example a different font size, spacing\nor text length). Compare sizes, font sizes and spacing carefully; accept only when the cause is clearly harmless\ndynamic content.\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": ["33199baf7d148062647646965327d87d0cb4b306b1c39a1e559d2ed4aeae5242"]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"layout-change\",\n  \"confidence\": 0.85,\n  \"explanation\": \"The actual screenshot is 4px taller (273 vs 269) with the description text and card spacing shifted slightly downward, indicating a vertical spacing/layout change rather than identical rendering.\"\n}",
+    "usage": {
+      "inputTokens": 674,
+      "outputTokens": 334
+    }
+  },
+  "recordedAt": "2026-12-14T12:36:38.617Z"
+}

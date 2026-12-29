@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "key": "1da7ffa1ef184264e09696d2",
+  "provider": "openai-compatible",
+  "model": "nemochonk-nano",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 17091 pixels differ (1.67%, allowed 0.00%) in 29 area(s); displacement region \"booking button\" not found within its maxShift.\nThe images show the 4 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ignore `[data-testid=clock]`\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "0d279a7b738285c5b67002bb402e38aef897226c3016aa7b3c2a3c5abd87fdae",
+      "dfa1d151836afd30e48808dd0955aee1f9868bf5924279b93a6ce6760a3d0ab7",
+      "0946ede6a69028d06bc0e9cbee302356f92bccc069dd4c3087f27cefebbd81b3",
+      "22646b2427c03b43d51497484f75a0823d34996f6bf2d912df90ecbcf2a96ffe",
+      "6b4995636393b43a2548712a28207fb8ac12672f32841651836e42cfa2786bf5",
+      "e0c7a1ea08bb1b77b906287addf867a7ec4a20fe7c154e2f860eead722e0f5a3",
+      "02779b247f6739703dadcb3373c5778dd4a7d304fec34e1faea364ab22cdf8b0",
+      "444e13bc1a33bdec959b1b0d25b8b1e37d0c0cf40ddcf3c08c95a6acfa304ec6",
+      "db1ac0084cc0bdc65aa3fd22ccd0f436fc5bcc7c0570ee2775267f0d18e04179",
+      "2a176d6b8a1526d1ff27369b033956c3fb0e177ab2dc31704ea44bb43d580a32",
+      "40c2c75a5000476f26a9c7cd4d53a59b9fe5a693707275a4ac91decdba8405dd",
+      "f1126545a4a8117353e5f316f5e5298f4cea5c4e9fc38bf134ea10413cd59de9",
+      "57da0b9d1732748632989c755a86dd9c8cab041d7461629379c0ae5ef9803bd4"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"layout-change\",\n  \"confidence\": 0.96,\n  \"explanation\": \"The Brownie and Apple pie rows, including their prices, are visibly shifted vertically in the actual screenshot, and the card borders also move. This is more than anti-aliasing or sub-pixel positioning.\"\n}",
+    "usage": {
+      "inputTokens": 1944,
+      "outputTokens": 381
+    }
+  },
+  "recordedAt": "2026-12-28T15:51:25.060Z"
+}

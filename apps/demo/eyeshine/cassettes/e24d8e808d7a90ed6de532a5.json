@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "key": "e24d8e808d7a90ed6de532a5",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "Judge the region \"clock\". The images show this region with a little context around it.\nRule written by the test author for this region:\n\"\"\"\nA live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.\n\"\"\"\nequivalent = true when every difference inside the region is allowed by the rule.\nequivalent = false when any difference breaks the rule or is not covered by it."
+    ],
+    "images": [
+      "28b7d257fd700a9935aefef0f7965320b403948d6aabd05d3a0de8add582fe71",
+      "3f9b4bdf59d78e7de4488da3c790b4d9a8867e8b2c18ab84bc6300c58e04b797",
+      "713a3ab77622f7de83551e00bd209978e98a050d23e4acebf9919384e61567ce"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": true,\n  \"category\": \"dynamic-content\",\n  \"confidence\": 0.97,\n  \"explanation\": \"The clock text changed from 09:30:00 to 17:45:12, but both are valid HH:MM:SS times with identical font, colour and style, which the rule explicitly allows.\"\n}",
+    "usage": {
+      "inputTokens": 610,
+      "outputTokens": 184
+    }
+  },
+  "recordedAt": "2026-12-14T12:36:19.070Z"
+}

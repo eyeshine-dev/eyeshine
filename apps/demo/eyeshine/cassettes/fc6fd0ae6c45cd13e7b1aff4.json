@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "key": "fc6fd0ae6c45cd13e7b1aff4",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "Judge the region \"promotion\". The images show this region with a little context around it.\nRule written by the test author for this region:\n\"\"\"\nA promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.\n\"\"\"\nequivalent = true when every difference inside the region is allowed by the rule.\nequivalent = false when any difference breaks the rule or is not covered by it."
+    ],
+    "images": [
+      "9ec53d759aa9fc9c137e7fc4e39448f98ea241510c85bdbd2468346fcd35562e",
+      "08f97d070c588ba08cf26628e7317c14dd8fae892f3ae2057f899b14a1f419d3",
+      "d0c11dd477d1f4fb75cd89335512531df6463c051be9bf031a5af309f8beb3ca"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": true,\n  \"category\": \"dynamic-content\",\n  \"confidence\": 0.95,\n  \"explanation\": \"The promotional banner text changed from 'Today: 10% off all cakes' to 'Today: 15% off cheesecake', but both are valid café promotions, which the rule explicitly allows.\"\n}",
+    "usage": {
+      "inputTokens": 612,
+      "outputTokens": 381
+    }
+  },
+  "recordedAt": "2026-12-14T13:15:30.792Z"
+}

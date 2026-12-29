@@ -1,0 +1,42 @@
+---
+// In the tutorial, the title comes with the rank of the page and the way that is left to the tiger.
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+import { RANKS, STEPS } from "../ranks";
+import CatFace from "./CatFace.astro";
+
+const { id, locale } = Astro.locals.starlightRoute;
+const at = STEPS.findIndex((step) => id.endsWith(`tutorial/${step}`));
+const rank = RANKS[at];
+const base = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}${locale ? `${locale}/` : ""}tutorial/`;
+const name = (key: string) => Astro.locals.t(`eyeshine.rank.${key}` as "eyeshine.rank.kitten");
+---
+
+{rank ? (
+  <div class="step">
+    <span class="face"><CatFace rank={rank} /></span>
+    <div>
+      <p class="rank">{Astro.locals.t("eyeshine.step", { step: at + 1, total: STEPS.length })} <span aria-hidden="true">·</span> <b>{name(rank)}</b></p>
+      <Default />
+      <ol class="claws">
+        {STEPS.map((step, i) => (
+          <li><a href={`${base}${step}/`} class:list={{ done: i <= at }} aria-current={i === at ? "step" : undefined} title={name(RANKS[i] ?? "kitten")}><span class="sr-only">{i + 1}. {name(RANKS[i] ?? "kitten")}</span></a></li>
+        ))}
+      </ol>
+    </div>
+  </div>
+) : <Default />}
+
+<style>
+  .step { display: grid; grid-template-columns: clamp(4.2rem, 14vw, 6.5rem) 1fr; gap: clamp(0.9rem, 3vw, 1.6rem); align-items: center; }
+  .step :global(h1) { margin-top: 0.15rem; }
+  .rank { margin: 0; color: var(--sl-color-gray-3); }
+  .rank b { color: var(--sl-color-text-accent); }
+  /* Six claw marks: the ones up to this page are filled. */
+  .claws { display: flex; gap: 0.35rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
+  .claws li { margin: 0; }
+  .claws a { display: block; padding: 0.35rem 0.1rem; }
+  .claws a::before { content: ""; display: block; width: 1.9rem; height: 0.5rem; border-radius: 100% 0 100% 0; background: var(--sl-color-gray-5); transform: skewX(-24deg); transition: background 0.25s, transform 0.25s; }
+  .claws a.done::before { background: var(--sl-color-accent); }
+  .claws a:hover::before { transform: skewX(-24deg) scaleY(1.5); }
+  .claws a[aria-current]::before { transform: skewX(-24deg) scaleY(1.5); }
+</style>

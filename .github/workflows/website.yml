@@ -1,0 +1,80 @@
+name: Website
+
+# Builds the website, runs its tutorial against the package and publishes it on GitHub Pages.
+# GitHub Pages needs a public repository on the free plan, so nothing is deployed while this one is private; the
+# `public` event publishes the site when that changes. One-time setup: website/README.md.
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "website/**"
+      - "docs/**"
+      - "README.md"
+      - "packages/eyeshine/**"
+      - ".github/workflows/website.yml"
+  pull_request:
+    paths: *paths
+  public:
+  workflow_dispatch:
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: website
+      - run: pnpm build
+        working-directory: website
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: website/dist
+
+  tutorial:
+    name: tutorial (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [playwright, cypress]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter eyeshine build
+      - run: node website/scripts/tutorial.mjs ${{ matrix.runner }}
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

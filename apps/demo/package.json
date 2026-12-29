@@ -1,0 +1,30 @@
+{
+  "name": "@eyeshine/demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Whisker Café — demo app exercising every eyeshine feature with Playwright and Cypress.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p e2e/cypress/tsconfig.json",
+    "e2e": "playwright test",
+    "e2e:baselines": "node scripts/baselines.mjs",
+    "e2e:regressions": "node scripts/run-regressions.mjs",
+    "eval:dataset": "node scripts/build-eval-dataset.mjs",
+    "eval": "eyeshine eval eval/dataset.json",
+    "cy": "TZ=Europe/Madrid LANG=en_GB.UTF-8 cypress run --browser chrome",
+    "cy:baselines": "TZ=Europe/Madrid LANG=en_GB.UTF-8 DEMO_CLOCK=2026-12-14T09:30:00+01:00 DEMO_PROMO=0 DEMO_VARIANT= EYESHINE_UPDATE=all cypress run --browser chrome",
+    "cy:regressions": "node scripts/run-regressions.mjs --runner=cypress"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "2.2.8",
+    "@playwright/test": "1.66.0",
+    "cypress": "16.5.1",
+    "esbuild": "0.25.0",
+    "eyeshine": "workspace:*",
+    "playwright-bdd": "10.0.0",
+    "vitest": "^5.1.2"
+  }
+}

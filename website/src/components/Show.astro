@@ -1,0 +1,129 @@
+---
+// Shows a piece of the tutorial (tutorial/steps.mjs): a file, an edit, a command, its recorded output or a workflow.
+// Pieces that depend on the runner get one tab per runner; the choice is kept across pages. With `runner`, only that
+// variant is shown: for pages that write their own tabs because the text changes too.
+import { Code, TabItem, Tabs } from "@astrojs/starlight/components";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { commands, edits, files, projectAt, RUNNERS } from "../../tutorial/steps.mjs";
+
+type Runner = keyof typeof RUNNERS;
+interface Props {
+  file?: keyof typeof files;
+  edit?: keyof typeof edits;
+  command?: keyof typeof commands;
+  output?: string;
+  workflow?: "visual" | "review";
+  runner?: Runner;
+}
+interface Block {
+  code: string;
+  lang: string;
+  title?: string;
+  frame?: "code" | "terminal" | "none";
+  del?: number[];
+  ins?: number[];
+  wrap?: boolean;
+}
+const { file, edit, command, output, workflow, runner: only } = Astro.props;
+
+const pick = (entry: any, runner: Runner) =>
+  typeof entry === "object" && ("playwright" in entry || "cypress" in entry) ? entry[runner] : entry;
+
+/** The edit as a diff with two lines of context, without the common indentation. */
+function diffBlock(id: string, runner: Runner): Block {
+  const { file: name, from, to } = pick(edits[id as keyof typeof edits], runner);
+  const text = projectAt(id, runner)[name];
+  const lines = (part: string) => part.replace(/\n$/, "").split("\n");
+  let before = text.slice(0, text.indexOf(from));
+  let removed = from;
+  let added = to;
+  // An edit of part of a line is shown as whole lines.
+  const lineStart = before.lastIndexOf("\n") + 1;
+  removed = before.slice(lineStart) + removed;
+  added = before.slice(lineStart) + added;
+  before = before.slice(0, lineStart);
+  let after = text.slice(text.indexOf(from) + from.length);
+  if (!from.endsWith("\n")) {
+    const rest = after.slice(0, after.indexOf("\n") + 1);
+    removed += rest;
+    added += rest;
+    after = after.slice(rest.length);
+  }
+  let old = lines(removed);
+  let fresh = lines(added);
+  const head: string[] = [];
+  const tail: string[] = [];
+  while (old.length > 0 && fresh.length > 0 && old[0] === fresh[0]) {
+    head.push(old.shift() as string);
+    fresh.shift();
+  }
+  while (old.length > 0 && fresh.length > 0 && old.at(-1) === fresh.at(-1)) {
+    tail.unshift(old.pop() as string);
+    fresh.pop();
+  }
+  const top = [...lines(before), ...head].slice(-2);
+  // The code block drops blank lines at the start, which would move the marks to the next line.
+  while (top[0]?.trim() === "") top.shift();
+  const bottom = [...tail, ...lines(after)].slice(0, 2);
+  const all = [...top, ...old, ...fresh, ...bottom];
+  const indent = Math.min(...all.filter((l) => l.trim() !== "").map((l) => l.length - l.trimStart().length));
+  const range = (start: number, count: number) => Array.from({ length: count }, (_, i) => start + i + 1);
+  return {
+    code: all.map((l) => l.slice(indent)).join("\n"),
+    lang: name.split(".").at(-1) as string,
+    title: name,
+    del: range(top.length, old.length),
+    ins: range(top.length + old.length, fresh.length),
+  };
+}
+
+/** The workflows are the ones of the reference, in the language of the page, adapted to Cypress when needed. */
+function workflowBlock(id: "visual" | "review", runner: Runner): Block {
+  const { locale } = Astro.locals.starlightRoute;
+  const source = locale ? `reference/${locale}/github.md` : "../docs/github.md";
+  const text = readFileSync(resolve(source), "utf8");
+  const name = id === "visual" ? "visual" : "visual review";
+  let code = [...text.matchAll(/```yaml\n([\s\S]*?)```/g)].map((m) => m[1] ?? "").find((c) => c.startsWith(`name: ${name}\n`));
+  if (code === undefined) throw new Error(`${source} has no workflow "${name}"`);
+  if (runner === "cypress")
+    code = code
+      .replace("npx playwright install --with-deps chromium", "npx cypress install")
+      .replace("npx playwright test", commands.test.cypress);
+  return { code: code.trimEnd(), lang: "yaml", title: `.github/workflows/${name.replace(" ", "-")}.yml` };
+}
+
+function blocksFor(runner: Runner): Block[] {
+  const blocks: Block[] = [];
+  if (file) {
+    const entry = pick(files[file], runner);
+    if (entry) blocks.push({ code: entry.code.trimEnd(), lang: entry.lang, title: entry.name });
+  }
+  if (edit) blocks.push(diffBlock(edit, runner));
+  if (command) blocks.push({ code: pick(commands[command], runner), lang: "sh", frame: "terminal" });
+  if (workflow) blocks.push(workflowBlock(workflow, runner));
+  if (output) {
+    const path = resolve(`tutorial/outputs/${runner}/${output}.txt`);
+    if (!existsSync(path)) throw new Error(`Unknown output "${output}"`);
+    blocks.push({ code: readFileSync(path, "utf8").trimEnd(), lang: "txt", frame: "none", wrap: true });
+  }
+  return blocks;
+}
+
+const runners = only ? [only] : (Object.keys(RUNNERS) as Runner[]);
+const shown = runners.map((runner) => ({ runner, blocks: blocksFor(runner) }));
+// Outside a tab, readers of the other runner would see it too.
+const missing = shown.find(({ blocks }) => blocks.length === 0);
+if (missing) throw new Error(`"${file}" does not exist for ${missing.runner}: show it inside a tab, with \`runner\``);
+const same = shown.every(({ blocks }) => JSON.stringify(blocks) === JSON.stringify(shown[0]?.blocks));
+---
+
+{same ? (
+  shown[0]?.blocks.map((block) => <Code {...block} />)
+) : (
+  <Tabs syncKey="runner">
+    {shown.map(({ runner, blocks }) => (
+      <TabItem label={RUNNERS[runner]}>{blocks.map((block) => <Code {...block} />)}</TabItem>
+    ))}
+  </Tabs>
+)}

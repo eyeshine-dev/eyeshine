@@ -1,0 +1,115 @@
+{
+  "name": "eyeshine",
+  "version": "1.0.0-rc.0",
+  "description": "Local-first visual testing for Playwright and Cypress, with auditable AI review.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://eyeshine-dev.github.io/eyeshine/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eyeshine-dev/eyeshine.git",
+    "directory": "packages/eyeshine"
+  },
+  "keywords": [
+    "visual-testing",
+    "visual-regression",
+    "screenshot",
+    "playwright",
+    "cypress",
+    "ai"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "default": "./dist/index.mjs"
+    },
+    "./playwright": {
+      "types": "./dist/playwright/index.d.mts",
+      "import": "./dist/playwright/index.mjs",
+      "default": "./dist/playwright/index.mjs"
+    },
+    "./playwright/steps": {
+      "types": "./dist/playwright/steps.d.mts",
+      "import": "./dist/playwright/steps.mjs",
+      "default": "./dist/playwright/steps.mjs"
+    },
+    "./playwright/reporter": {
+      "types": "./dist/playwright/reporter.d.mts",
+      "import": "./dist/playwright/reporter.mjs",
+      "default": "./dist/playwright/reporter.mjs"
+    },
+    "./cypress": {
+      "types": "./dist/cypress/index.d.mts",
+      "import": "./dist/cypress/index.mjs",
+      "default": "./dist/cypress/index.mjs"
+    },
+    "./cypress/steps": {
+      "types": "./dist/cypress/steps.d.mts",
+      "import": "./dist/cypress/steps.mjs",
+      "default": "./dist/cypress/steps.mjs"
+    },
+    "./cypress/plugin": {
+      "types": "./dist/cypress/plugin.d.mts",
+      "import": "./dist/cypress/plugin.mjs",
+      "default": "./dist/cypress/plugin.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "eyeshine": "./dist/cli/bin.mjs"
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "schemas": "UPDATE_SCHEMAS=1 vitest run src/core/schema/json-schema.test.ts",
+    "prepack": "node scripts/prepack.mjs"
+  },
+  "dependencies": {
+    "jiti": "^2.7.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "28.0.1",
+    "@microsoft/copilot-sdk": "2.0.16",
+    "@playwright/test": "1.66.0",
+    "@types/pngjs": "^6.0.5",
+    "playwright-bdd": "10.0.0",
+    "tsdown": "^0.23.10",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": ">=20",
+    "@microsoft/copilot-sdk": "^2.0.16",
+    "@playwright/test": ">=1.50.0",
+    "cypress": ">=13.0.0",
+    "playwright-bdd": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "@badeball/cypress-cucumber-preprocessor": {
+      "optional": true
+    },
+    "@microsoft/copilot-sdk": {
+      "optional": true
+    },
+    "@playwright/test": {
+      "optional": true
+    },
+    "cypress": {
+      "optional": true
+    },
+    "playwright-bdd": {
+      "optional": true
+    }
+  }
+}

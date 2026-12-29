@@ -1,0 +1,61 @@
+---
+title: Laisser une personne décider
+description: Ce qui se passe quand l’IA pense que personne ne pourrait voir un changement.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+Les navigateurs se mettent à jour et le texte bouge d’une fraction de pixel. Personne ne le voit, mais la comparaison, si. C’est ainsi qu’on cesse de faire confiance aux tests visuels.
+
+## Bouger le titre de presque rien
+
+<Show edit="nudge" />
+
+<Show command="test" output="5-rescued" />
+
+Sur la machine où nous avons enregistré ceci, 164 pixels diffèrent, presque trois fois plus qu’avec le mauvais prix. Un modèle qui regarde les images voit ce que vous verriez : la même page. La vérification devient **`ai-rescued`**. Le test passe, en orange, et quelqu’un doit le relire.
+
+## Relire
+
+<Show command="ui" />
+
+<Shot name="ui-rescued" alt="Vérification sauvée par l’IA : les deux verdicts du modèle et les trois décisions, avec ou sans nouvelle baseline, ou comme bug" />
+
+Vous voyez les mêmes éléments que le modèle, et ce qu’il a répondu. Vous avez trois choix, et seul le premier change la baseline :
+
+| Décision | Touche | Quand |
+| --- | --- | --- |
+| **Approve and make it the new baseline** | `u` | Le changement reste : un navigateur mis à jour, un nouveau design. |
+| **Approve only this time, keep the current baseline** | `a` | Une différence ponctuelle : cette exécution a dessiné le texte autrement, la suivante ne le fera pas. |
+| **Reject, it is a bug** | `r` | Quelqu’un doit le corriger. Le test échoue à partir de ce moment. |
+
+## Approuver seulement cette fois
+
+Appuyez sur `a`, ou faites-le depuis le terminal :
+
+<Show command="approve" output="5-approve" />
+
+Relancez le test :
+
+<Show output="5-approved" />
+
+L’approbation tient même si l’horloge continue de tourner, car ce que vous ignorez ne l’affecte pas. Si autre chose change, eyeshine demande une nouvelle relecture.
+
+Mais la baseline est la même qu’avant, et votre approbation n’existe que sur cet ordinateur. La pull request posera de nouveau la question, et les machines de vos collègues aussi.
+
+## Ou en faire la nouvelle baseline
+
+Vous avez déplacé le titre et il va rester là : dans ce cas, c’est le bon choix. Appuyez sur `u`, ou :
+
+<Show command="update" output="5-update" />
+
+Lancez le test. Il passe, en vert, et une fois la nouvelle image versionnée, personne n’a plus à regarder ce changement.
+
+:::tip[Vous avez changé d’avis ?]
+Décidez de nouveau : c’est la dernière décision qui compte. Si vous avez remplacé la baseline par erreur et que vous ne l’avez pas encore versionnée, `git restore eyeshine/baselines` récupère l’image précédente.
+:::
+
+:::note[Vous décidez de ce que l’IA peut faire]
+Dans `eyeshine.config.ts`, la valeur par défaut est `rescue: "review"`. `"off"` ne sauve jamais rien, et `"pass"` sauve sans demander à personne.
+:::

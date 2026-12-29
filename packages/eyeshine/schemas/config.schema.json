@@ -1,0 +1,740 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/eyeshine/schemas/config.schema.json",
+  "title": "eyeshine configuration",
+  "type": "object",
+  "properties": {
+    "baselinesDir": {
+      "default": "eyeshine/baselines",
+      "type": "string",
+      "minLength": 1
+    },
+    "regionsDir": {
+      "default": "eyeshine/regions",
+      "type": "string",
+      "minLength": 1
+    },
+    "outputDir": {
+      "default": ".eyeshine",
+      "type": "string",
+      "minLength": 1
+    },
+    "ignore": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "regions": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rect": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ]
+              },
+              "padding": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "optional": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "ignore"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rect": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ]
+              },
+              "padding": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "optional": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "tolerance"
+              },
+              "maxDiffRatio": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "type",
+              "maxDiffRatio"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rect": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ]
+              },
+              "padding": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "optional": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "displacement"
+              },
+              "maxShift": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "maxDiffRatio": {
+                "default": 0,
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "type",
+              "maxShift"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rect": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ]
+              },
+              "padding": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "optional": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "const": "ai"
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            },
+            "required": [
+              "type",
+              "prompt"
+            ]
+          }
+        ]
+      }
+    },
+    "comparison": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "threshold": {
+          "default": 0.1,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "includeAA": {
+          "default": false,
+          "type": "boolean"
+        },
+        "maxDiffRatio": {
+          "default": 0,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "clusterMergeDistance": {
+          "default": 8,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200
+        }
+      }
+    },
+    "stabilize": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "animations": {
+          "default": "disabled",
+          "type": "string",
+          "enum": [
+            "disabled",
+            "allow"
+          ]
+        },
+        "caret": {
+          "default": "hide",
+          "type": "string",
+          "enum": [
+            "hide",
+            "initial"
+          ]
+        },
+        "waitForFonts": {
+          "default": true,
+          "type": "boolean"
+        },
+        "hide": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "css": {
+          "type": "string"
+        },
+        "settleMs": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      }
+    },
+    "fingerprint": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "browser": {
+          "default": true,
+          "type": "boolean"
+        },
+        "viewport": {
+          "default": true,
+          "type": "boolean"
+        },
+        "dpr": {
+          "default": true,
+          "type": "boolean"
+        },
+        "platform": {
+          "default": true,
+          "type": "boolean"
+        }
+      }
+    },
+    "fallback": {
+      "default": "off",
+      "type": "string",
+      "enum": [
+        "off",
+        "any-fingerprint"
+      ]
+    },
+    "missingBaseline": {
+      "type": "string",
+      "enum": [
+        "write",
+        "write-and-fail",
+        "fail"
+      ]
+    },
+    "ai": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "openai-compatible"
+                },
+                "baseURL": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "apiKeyEnv": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "headers": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "temperature": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                }
+              },
+              "required": [
+                "type",
+                "baseURL",
+                "model"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "anthropic"
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "apiKeyEnv": {
+                  "default": "ANTHROPIC_API_KEY",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "baseURL": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "temperature": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                }
+              },
+              "required": [
+                "type",
+                "model"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "gemini"
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "apiKeyEnv": {
+                  "default": "GEMINI_API_KEY",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "baseURL": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "temperature": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                }
+              },
+              "required": [
+                "type",
+                "model"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "github-copilot"
+                },
+                "model": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "apiKeyEnv": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "temperature": {
+                  "not": {}
+                }
+              },
+              "required": [
+                "type",
+                "model"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "replay"
+                },
+                "cassetteDir": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "mode": {
+                  "default": "replay",
+                  "type": "string",
+                  "enum": [
+                    "replay",
+                    "record",
+                    "auto"
+                  ]
+                },
+                "record": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "openai-compatible"
+                        },
+                        "baseURL": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "model": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "apiKeyEnv": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "headers": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "temperature": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "baseURL",
+                        "model"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "anthropic"
+                        },
+                        "model": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "apiKeyEnv": {
+                          "default": "ANTHROPIC_API_KEY",
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "baseURL": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "temperature": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "model"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "gemini"
+                        },
+                        "model": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "apiKeyEnv": {
+                          "default": "GEMINI_API_KEY",
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "baseURL": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "temperature": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "model"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "github-copilot"
+                        },
+                        "model": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "apiKeyEnv": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "temperature": {
+                          "not": {}
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "model"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "cassetteDir"
+              ]
+            }
+          ]
+        },
+        "explain": {
+          "default": true,
+          "type": "boolean"
+        },
+        "rescue": {
+          "default": "review",
+          "type": "string",
+          "enum": [
+            "off",
+            "review",
+            "pass"
+          ]
+        },
+        "minConfidence": {
+          "default": 0.7,
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cache": {
+          "default": true,
+          "type": "boolean"
+        },
+        "maxConcurrency": {
+          "default": 2,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "timeoutMs": {
+          "default": 60000,
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "language": {
+          "default": "en",
+          "type": "string",
+          "minLength": 2
+        }
+      },
+      "required": [
+        "provider"
+      ]
+    },
+    "review": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "failOnPending": {
+          "default": false,
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

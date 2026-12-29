@@ -1,0 +1,125 @@
+---
+title: Reglas con tus palabras
+description: Deja que un contenido cambie dentro de una regla que comprueba un modelo de visión.
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+La cafetería anuncia una oferta que cambia cada día. Si ignoras esa línea, nadie se enterará cuando diga algo que no debe. Quieres que cambie, pero solo por otra oferta.
+
+:::caution[Este paso envía imágenes a un modelo]
+eyeshine envía recortes de las capturas que han cambiado al modelo que configures. Con un modelo local, no salen de tu equipo. Lee [qué sale de tu equipo](../../privacy/) antes de usarlo con datos reales.
+:::
+
+## Elige un modelo
+
+Sirve cualquier modelo de visión que tenga una API compatible con la de OpenAI, o que sea de Anthropic, Gemini o GitHub Copilot. Si no tienes ninguno, lo más rápido es el plan gratuito de GitHub Copilot: ve a su pestaña, más abajo. Para que todo se quede en tu equipo, usa [Ollama](https://ollama.com): descarga un modelo con `ollama pull qwen3-vl:8b` y guarda esto:
+
+<Show file="ai" />
+
+Para un modelo en la nube, cambia el proveedor. `apiKeyEnv` es el **nombre** de la variable de entorno con tu clave, nunca la clave:
+
+<Tabs>
+<TabItem label="GitHub Copilot">
+
+```sh
+npm install --save-dev @microsoft/copilot-sdk
+```
+
+```ts
+provider: {
+  type: "github-copilot",
+  model: "auto",
+},
+```
+
+No necesita clave: usa tu sesión del comando `copilot` o `gh`. El plan gratuito es suficiente. Con `auto`, Copilot elige un modelo que ve imágenes; con un plan de pago también puedes indicar uno. El paquete ocupa unos 250 MB.
+
+En los planes individuales, gratuitos o no, GitHub puede entrenar sus modelos con estas imágenes, salvo que [lo desactives](https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies).
+
+</TabItem>
+<TabItem label="OpenAI">
+
+```ts
+provider: {
+  type: "openai-compatible",
+  baseURL: "https://api.openai.com/v1",
+  model: "<un modelo de visión>",
+  apiKeyEnv: "OPENAI_API_KEY",
+},
+```
+
+</TabItem>
+<TabItem label="Anthropic">
+
+```ts
+provider: {
+  type: "anthropic",
+  model: "<un modelo de visión>",
+  apiKeyEnv: "ANTHROPIC_API_KEY",
+},
+```
+
+</TabItem>
+<TabItem label="Gemini">
+
+```ts
+provider: {
+  type: "gemini",
+  model: "<un modelo de visión>",
+  apiKeyEnv: "GEMINI_API_KEY",
+},
+```
+
+</TabItem>
+</Tabs>
+
+Un modelo local puede tardar en responder la primera vez, así que da más tiempo a los tests:
+
+<Show edit="timeout" />
+
+:::tip[¿No tienes un modelo a mano?]
+Sigue leyendo: los resultados de abajo son reales. Un modelo de visión local dio estas respuestas cuando grabamos el tutorial; el tuyo usará otras palabras.
+:::
+
+## Escribe la regla
+
+Añade la oferta a la página:
+
+<Show edit="offer" />
+
+Y di en el test qué puede cambiar. La regla puede ir en tu idioma; aquí está en inglés, como la página:
+
+<Show edit="region" />
+
+Acepta la nueva baseline:
+
+<Show command="updateAll" />
+
+## Otra oferta pasa
+
+<Show edit="otherOffer" />
+
+Ejecuta el test. Pasa: el modelo ha leído los dos textos y ha visto que ambos son ofertas.
+
+## Un cartel de cierre, no
+
+<Show edit="closed" />
+
+<Show output="4-rejected" />
+
+El modelo dice que no y el test falla. Tu regla manda siempre: nada puede rescatar una comprobación que la incumple.
+
+<Shot name="ui-rejected" alt="Comprobación rechazada en la interfaz de revisión, con la explicación del modelo" />
+
+## Prueba una regla antes de guardarla
+
+Dar con las palabras adecuadas lleva algún intento. En **Edit regions**, dibuja una *AI rule*, escríbela y pulsa **Try this rule**. El modelo responde en el momento, sobre las mismas imágenes que enviaría la siguiente ejecución.
+
+<Shot name="ui-try" alt="Editor de regiones: una regla de IA sobre la oferta y la respuesta del modelo, que la rechaza" />
+
+Antes de seguir, vuelve a poner la oferta:
+
+<Show edit="reopen" />

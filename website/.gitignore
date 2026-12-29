@@ -1,0 +1,5 @@
+dist/
+.astro/
+src/content/docs/reference/
+src/content/docs/es/reference/
+src/content/docs/fr/reference/

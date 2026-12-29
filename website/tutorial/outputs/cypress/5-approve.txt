@@ -1,0 +1,2 @@
+approve: menu--price-list--page
+Pending reviews: 0

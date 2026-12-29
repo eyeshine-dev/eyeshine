@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-variant="">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Whisker Café — Menu</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true" focusable="false">
+          <path
+            d="M14 26 L10 8 L26 16 Z M50 26 L54 8 L38 16 Z"
+            fill="currentColor"
+          />
+          <ellipse cx="32" cy="38" rx="24" ry="21" fill="currentColor" />
+          <circle cx="23" cy="34" r="3.4" fill="#fff7ed" />
+          <circle cx="41" cy="34" r="3.4" fill="#fff7ed" />
+          <path d="M28 44 Q32 48 36 44" stroke="#fff7ed" stroke-width="2.5" fill="none" />
+        </svg>
+        <span>Whisker Café</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="book.html">Book</a>
+      </nav>
+      <span class="clock" data-testid="clock">--:--:--</span>
+    </header>
+
+    <main>
+      <h1>Menu</h1>
+
+      <section class="menu-section">
+        <h2>Drinks</h2>
+        <ul class="menu-list">
+          <li class="menu-item" data-testid="item-espresso">
+            <span class="name">Espresso</span><span class="price">€1.80</span>
+          </li>
+          <li class="menu-item" data-testid="item-cappuccino">
+            <span class="name">Cappuccino</span><span class="price">€2.60</span>
+          </li>
+          <li class="menu-item" data-testid="item-latte">
+            <span class="name">Latte</span><span class="price">€2.90</span>
+          </li>
+          <li class="menu-item" data-testid="item-matcha-latte">
+            <span class="name">Matcha latte</span><span class="price">€3.40</span>
+          </li>
+          <li class="menu-item" data-testid="item-chai">
+            <span class="name">Chai</span><span class="price">€3.10</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="menu-section">
+        <h2>Cakes</h2>
+        <ul class="menu-list">
+          <li class="menu-item" data-testid="item-cheesecake">
+            <span class="name">Cheesecake</span><span class="price">€4.50</span>
+          </li>
+          <li class="menu-item" data-testid="item-carrot-cake">
+            <span class="name">Carrot cake</span><span class="price">€4.20</span>
+          </li>
+          <li class="menu-item" data-testid="item-brownie">
+            <span class="name">Brownie</span><span class="price">€3.20</span>
+          </li>
+          <li class="menu-item" data-testid="item-apple-pie">
+            <span class="name">Apple pie</span><span class="price">€4.00</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <a class="fab" data-testid="fab" href="book.html">Book a table</a>
+
+    <footer class="site-footer">Whisker Café · Open daily 9:00–20:00 · 11 Latte Lane</footer>
+  </body>
+</html>

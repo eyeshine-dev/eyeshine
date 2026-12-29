@@ -1,0 +1,44 @@
+---
+title: Caza un cambio
+description: Cambia un precio, mira lo que dice eyeshine y acéptalo o arréglalo.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+Alguien cambia un precio:
+
+<Show edit="price" />
+
+<Show command="test" output="2-failed" />
+
+Sesenta píxeles en toda la página, y el test falla. Puede que a ti te salga otro número, porque cada sistema dibuja el texto a su manera.
+
+## Mira qué ha cambiado
+
+Abre la interfaz de revisión:
+
+<Show command="ui" />
+
+<Shot name="ui-failed" alt="Interfaz de revisión con la baseline, la captura y las diferencias, una junto a otra" />
+
+Los botones, o las teclas `1` a `4`, cambian la vista. En **Diff** solo destaca la cifra que ha cambiado:
+
+<Shot name="ui-diff" alt="Vista de diferencias: la página se ve atenuada y la cifra que cambió, resaltada" />
+
+Si prefieres un archivo que puedas enviar a alguien, `npx eyeshine report --single-file informe.html` escribe los mismos resultados en una sola página HTML, con sus imágenes dentro. Aquí tienes [uno real](../../../sample-report/).
+
+<Shot name="report" alt="Informe: a la izquierda, el índice con su buscador; primero, las comprobaciones que necesitan atención" />
+
+Cuando tengas muchos tests, usa el índice para ir a cada uno, o pulsa `/` para buscar por el título del test.
+
+## ¿Fallo o decisión?
+
+eyeshine no puede saber si el precio nuevo es un error. Puedes:
+
+- **Arreglarlo.** Deshaz el cambio y el test vuelve a pasar.
+- **Aceptarlo.** La captura pasa a ser la nueva baseline, con **Approve and make it the new baseline** en la interfaz de revisión, o desde la terminal:
+
+<Show command="update" output="2-update" />
+
+Acéptalo: las páginas siguientes usan el precio nuevo. eyeshine firma cada decisión con tu `git config user.name`; añade `--by <nombre>` si no lo tienes configurado.

@@ -1,0 +1,34 @@
+{
+  "$comment": "Region rules of the demo checks, shared by the specs and scripts/build-eval-dataset.mjs.",
+  "clock": {
+    "type": "ai",
+    "name": "clock",
+    "selector": "[data-testid=clock]",
+    "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style."
+  },
+  "promotion": {
+    "type": "ai",
+    "name": "promotion",
+    "selector": "[data-testid=promo]",
+    "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not."
+  },
+  "date": {
+    "type": "ai",
+    "name": "date",
+    "selector": "[data-testid=date]",
+    "prompt": "The booking date field, pre-filled with today's date. Any valid date is fine; the field must keep its style."
+  },
+  "bookingButton": {
+    "type": "displacement",
+    "name": "booking button",
+    "selector": "[data-testid=fab]",
+    "maxShift": 16,
+    "maxDiffRatio": 0.05
+  },
+  "headerClock": {
+    "type": "tolerance",
+    "name": "clock",
+    "selector": "[data-testid=clock]",
+    "maxDiffRatio": 0.6
+  }
+}

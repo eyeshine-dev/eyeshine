@@ -1,0 +1,15 @@
+---
+// The recorded review (scripts/screenshots.mjs). It never plays by itself.
+interface Props {
+  label: string;
+}
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<video class="not-content" controls muted loop playsinline preload="none" width="1200" height="860" poster={`${base}review-poster.png`} aria-label={Astro.props.label}>
+  <source src={`${base}review.mp4`} type="video/mp4" />
+</video>
+
+<style>
+  video { display: block; width: 100%; height: auto; margin-block: 1.5rem; border: 1px solid var(--sl-color-hairline-light); border-radius: 0.6rem; }
+</style>

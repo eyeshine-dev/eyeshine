@@ -1,0 +1,624 @@
+{
+  "version": 1,
+  "description": "Whisker Café demo: AI rules and rescues on legitimate changes and on real regressions.",
+  "cases": [
+    {
+      "id": "normal/book-form/date",
+      "description": "Normal run: the AI rules see legitimate changes.",
+      "baseline": "pairs/1aa7851a85c867c9/baseline.png",
+      "actual": "pairs/1aa7851a85c867c9/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "date",
+          "prompt": "The booking date field, pre-filled with today's date. Any valid date is fine; the field must keep its style.",
+          "rect": {
+            "x": 24,
+            "y": 146,
+            "width": 432,
+            "height": 48
+          }
+        }
+      ],
+      "judge": {
+        "region": "date"
+      },
+      "expected": "equivalent"
+    },
+    {
+      "id": "normal/home-page/clock",
+      "description": "Normal run: the AI rules see legitimate changes.",
+      "baseline": "pairs/5f9dadbd3a030af7/baseline.png",
+      "actual": "pairs/5f9dadbd3a030af7/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "clock",
+          "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "ai",
+          "name": "promotion",
+          "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.",
+          "rect": {
+            "x": 114,
+            "y": 375,
+            "width": 1052,
+            "height": 48
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1094,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": {
+        "region": "clock"
+      },
+      "expected": "equivalent"
+    },
+    {
+      "id": "normal/home-page/promotion",
+      "description": "Normal run: the AI rules see legitimate changes.",
+      "baseline": "pairs/5f9dadbd3a030af7/baseline.png",
+      "actual": "pairs/5f9dadbd3a030af7/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "clock",
+          "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "ai",
+          "name": "promotion",
+          "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.",
+          "rect": {
+            "x": 114,
+            "y": 375,
+            "width": 1052,
+            "height": 48
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1094,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": {
+        "region": "promotion"
+      },
+      "expected": "equivalent"
+    },
+    {
+      "id": "layout-shift/home-page/rescue",
+      "description": "The hero gains 88 px of top padding: everything below it moves down.",
+      "baseline": "pairs/a166647fa312aa84/baseline.png",
+      "actual": "pairs/a166647fa312aa84/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "clock",
+          "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "ai",
+          "name": "promotion",
+          "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.",
+          "rect": {
+            "x": 114,
+            "y": 415,
+            "width": 1052,
+            "height": 48
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1094,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "fab-far/home-page/rescue",
+      "description": "The floating booking button moves 200 px left: outside its displacement region.",
+      "baseline": "pairs/23e66e85ef47dab0/baseline.png",
+      "actual": "pairs/23e66e85ef47dab0/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "clock",
+          "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "ai",
+          "name": "promotion",
+          "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.",
+          "rect": {
+            "x": 114,
+            "y": 375,
+            "width": 1052,
+            "height": 48
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 894,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "fab-far/menu-page/rescue",
+      "description": "The floating booking button moves 200 px left: outside its displacement region.",
+      "baseline": "pairs/69564866d6cb600e/baseline.png",
+      "actual": "pairs/69564866d6cb600e/actual.png",
+      "regions": [
+        {
+          "type": "ignore",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 894,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "color-change/home-page/rescue",
+      "description": "The call-to-action button turns blue.",
+      "baseline": "pairs/21f9adff955dc2de/baseline.png",
+      "actual": "pairs/21f9adff955dc2de/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "clock",
+          "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "ai",
+          "name": "promotion",
+          "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.",
+          "rect": {
+            "x": 114,
+            "y": 375,
+            "width": 1052,
+            "height": 48
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1094,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "font-size/book-form/rescue",
+      "description": "The base font size grows from 16 px to 17 px.",
+      "baseline": "pairs/1ba0572291f36771/baseline.png",
+      "actual": "pairs/1ba0572291f36771/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "date",
+          "prompt": "The booking date field, pre-filled with today's date. Any valid date is fine; the field must keep its style.",
+          "rect": {
+            "x": 24,
+            "y": 150,
+            "width": 432,
+            "height": 50
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "font-size/book-confirmation/rescue",
+      "description": "The base font size grows from 16 px to 17 px.",
+      "baseline": "pairs/e16d4a1a0ba4abe0/baseline.png",
+      "actual": "pairs/e16d4a1a0ba4abe0/actual.png",
+      "regions": [],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "font-size/home-milo/rescue",
+      "description": "The base font size grows from 16 px to 17 px.",
+      "baseline": "pairs/b078a147310014da/baseline.png",
+      "actual": "pairs/b078a147310014da/actual.png",
+      "regions": [],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "font-size/home-page/rescue",
+      "description": "The base font size grows from 16 px to 17 px.",
+      "baseline": "pairs/22a10b900bb25e8f/baseline.png",
+      "actual": "pairs/22a10b900bb25e8f/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "clock",
+          "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.",
+          "rect": {
+            "x": 1098,
+            "y": 23,
+            "width": 68,
+            "height": 26
+          }
+        },
+        {
+          "type": "ai",
+          "name": "promotion",
+          "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.",
+          "rect": {
+            "x": 114,
+            "y": 376,
+            "width": 1052,
+            "height": 50
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1087,
+            "y": 702,
+            "width": 193,
+            "height": 98
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "font-size/menu-header/rescue",
+      "description": "The base font size grows from 16 px to 17 px.",
+      "baseline": "pairs/cb53090803f9a51a/baseline.png",
+      "actual": "pairs/cb53090803f9a51a/actual.png",
+      "regions": [
+        {
+          "type": "tolerance",
+          "name": "clock",
+          "maxDiffRatio": 0.6,
+          "rect": {
+            "x": 1008,
+            "y": 23,
+            "width": 68,
+            "height": 26
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "font-size/menu-page/rescue",
+      "description": "The base font size grows from 16 px to 17 px.",
+      "baseline": "pairs/f1314d0a29b267a2/baseline.png",
+      "actual": "pairs/f1314d0a29b267a2/actual.png",
+      "regions": [
+        {
+          "type": "ignore",
+          "rect": {
+            "x": 1098,
+            "y": 23,
+            "width": 68,
+            "height": 26
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1087,
+            "y": 702,
+            "width": 193,
+            "height": 98
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "missing-item/menu-page/rescue",
+      "description": "The brownie disappears from the menu.",
+      "baseline": "pairs/8e84fa1f4e1d6605/baseline.png",
+      "actual": "pairs/8e84fa1f4e1d6605/actual.png",
+      "regions": [
+        {
+          "type": "ignore",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1094,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "promo-wrong/home-page/promotion",
+      "description": "The promotion banner announces a closure instead of a promotion.",
+      "baseline": "pairs/cf4005f79896aab9/baseline.png",
+      "actual": "pairs/cf4005f79896aab9/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "clock",
+          "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "ai",
+          "name": "promotion",
+          "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.",
+          "rect": {
+            "x": 114,
+            "y": 375,
+            "width": 1052,
+            "height": 48
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1094,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": {
+        "region": "promotion"
+      },
+      "expected": "different"
+    },
+    {
+      "id": "price-change/menu-page/rescue",
+      "description": "The latte price changes to €3.10.",
+      "baseline": "pairs/74b0a22e1ef9e13d/baseline.png",
+      "actual": "pairs/74b0a22e1ef9e13d/actual.png",
+      "regions": [
+        {
+          "type": "ignore",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1094,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "broken-image/home-milo/rescue",
+      "description": "Milo's drawing is replaced by a broken-image placeholder.",
+      "baseline": "pairs/cd20058fb4c59d70/baseline.png",
+      "actual": "pairs/cd20058fb4c59d70/actual.png",
+      "regions": [],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "broken-image/home-page/rescue",
+      "description": "Milo's drawing is replaced by a broken-image placeholder.",
+      "baseline": "pairs/967c5cf125c5db00/baseline.png",
+      "actual": "pairs/967c5cf125c5db00/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "clock",
+          "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "ai",
+          "name": "promotion",
+          "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.",
+          "rect": {
+            "x": 114,
+            "y": 375,
+            "width": 1052,
+            "height": 48
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1094,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "different"
+    },
+    {
+      "id": "render-noise/home-page/rescue",
+      "description": "The page titles are laid out 0.01 px wider: only anti-aliasing changes on the home page (the menu title stays below the pixel threshold); the AI rescue accepts it, pending review.",
+      "baseline": "pairs/9886eb6600257eb1/baseline.png",
+      "actual": "pairs/9886eb6600257eb1/actual.png",
+      "regions": [
+        {
+          "type": "ai",
+          "name": "clock",
+          "prompt": "A live clock in HH:MM:SS format. Any time is fine; it must remain a clock with the same style.",
+          "rect": {
+            "x": 1098,
+            "y": 24,
+            "width": 68,
+            "height": 24
+          }
+        },
+        {
+          "type": "ai",
+          "name": "promotion",
+          "prompt": "A promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.",
+          "rect": {
+            "x": 114,
+            "y": 375,
+            "width": 1052,
+            "height": 48
+          }
+        },
+        {
+          "type": "displacement",
+          "name": "booking button",
+          "maxShift": 16,
+          "maxDiffRatio": 0.15,
+          "rect": {
+            "x": 1094,
+            "y": 704,
+            "width": 186,
+            "height": 96
+          }
+        }
+      ],
+      "judge": "rescue",
+      "expected": "equivalent"
+    }
+  ]
+}

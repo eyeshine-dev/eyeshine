@@ -1,0 +1,129 @@
+name: Full matrix
+
+# The complete test matrix (D-029): operating systems x Node versions, both runners against the committed baselines,
+# and the browsers without committed baselines (smoke test with in-place baselines), plus the engine benchmarks.
+# It costs far more Actions minutes than the push CI (macOS minutes count ten-fold on private repositories), so it
+# runs on demand and for release tags only.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: matrix-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: unit (${{ matrix.os }}, Node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ["22.12", "24"]
+        include:
+          - os: macos-latest
+            node: "24"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  regressions:
+    name: regressions (${{ matrix.runner }}, committed baselines)
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [playwright, cypress]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EYESHINE_AI_REPLAY: replay
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter eyeshine build
+      - if: matrix.runner == 'playwright'
+        # Without --with-deps: the machine has what Chromium needs, and the rest are fonts that the demo does not use.
+        run: pnpm --filter @eyeshine/demo exec playwright install chromium
+      - if: matrix.runner == 'playwright'
+        run: pnpm --filter @eyeshine/demo e2e:regressions
+      - if: matrix.runner == 'playwright'
+        run: node apps/demo/scripts/report-check.mjs --browser=chromium
+      - if: matrix.runner == 'cypress'
+        run: pnpm --filter @eyeshine/demo exec cypress install
+      - if: matrix.runner == 'cypress'
+        run: pnpm --filter @eyeshine/demo cy:regressions
+
+  browsers:
+    name: browser smoke (${{ matrix.runner }}, ${{ matrix.browser }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # These browsers need up to 180 packages of Ubuntu, and its mirror is sometimes so slow that they take more than
+          # 20 minutes. The image has them, and the browsers. Its version is the one of @playwright/test in apps/demo:
+          # with another one, Playwright does not find its browsers and says which image to use.
+          - { runner: playwright, browser: firefox, image: "mcr.microsoft.com/playwright:v1.66.0-resolute" }
+          - { runner: playwright, browser: webkit, image: "mcr.microsoft.com/playwright:v1.66.0-resolute" }
+          - { runner: cypress, browser: electron }
+          - { runner: cypress, browser: firefox }
+    runs-on: ubuntu-latest
+    # Without an image, the job runs on the machine.
+    container:
+      image: ${{ matrix.image }}
+      options: --user 1001
+    timeout-minutes: 15
+    env:
+      EYESHINE_AI_REPLAY: replay
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter eyeshine build
+      - if: matrix.runner == 'cypress'
+        run: pnpm --filter @eyeshine/demo exec cypress install
+      - run: node apps/demo/scripts/browser-smoke.mjs --runner=${{ matrix.runner }} --browser=${{ matrix.browser }}
+      - if: matrix.runner == 'playwright'
+        run: node apps/demo/scripts/report-check.mjs --browser=${{ matrix.browser }}
+
+  bench:
+    name: benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter eyeshine build
+      - working-directory: apps/demo
+        run: node scripts/bench.mjs --json bench.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bench
+          path: apps/demo/bench.json

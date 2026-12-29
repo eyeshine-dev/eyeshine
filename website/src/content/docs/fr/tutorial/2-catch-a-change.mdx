@@ -1,0 +1,44 @@
+---
+title: Attraper un changement
+description: Changez un prix, voyez ce que dit eyeshine, puis acceptez-le ou corrigez-le.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+Quelqu’un change un prix :
+
+<Show edit="price" />
+
+<Show command="test" output="2-failed" />
+
+Soixante pixels dans toute la page, et le test échoue. Votre nombre peut être différent, car chaque système dessine le texte à sa façon.
+
+## Voir ce qui a changé
+
+Ouvrez l’interface de relecture :
+
+<Show command="ui" />
+
+<Shot name="ui-failed" alt="Interface de relecture avec la baseline, la capture et la différence côte à côte" />
+
+Les boutons, ou les touches `1` à `4`, changent la vue. Dans **Diff**, seul le chiffre modifié ressort :
+
+<Shot name="ui-diff" alt="Vue des différences : la page est estompée et le chiffre modifié est mis en évidence" />
+
+Si vous préférez un fichier à envoyer à quelqu’un, `npx eyeshine report --single-file rapport.html` écrit les mêmes résultats dans une seule page HTML, avec ses images à l’intérieur. En voici [un vrai](../../../sample-report/).
+
+<Shot name="report" alt="Rapport : l’index et sa recherche à gauche, et d’abord les vérifications qui demandent de l’attention" />
+
+Quand vous aurez beaucoup de tests, utilisez l’index pour aller à chacun, ou appuyez sur `/` pour chercher par le titre du test.
+
+## Bug ou décision ?
+
+eyeshine ne peut pas savoir si le nouveau prix est une erreur. Vous pouvez :
+
+- **Le corriger.** Annulez la modification et le test passe à nouveau.
+- **L’accepter.** La capture devient la nouvelle baseline, avec **Approve and make it the new baseline** dans l’interface de relecture, ou depuis le terminal :
+
+<Show command="update" output="2-update" />
+
+Acceptez-le : les pages suivantes utilisent le nouveau prix. eyeshine signe chaque décision avec votre `git config user.name` ; ajoutez `--by <nom>` si vous ne l’avez pas défini.

@@ -1,0 +1,21 @@
+---
+import Default from "@astrojs/starlight/components/Footer.astro";
+import Motion from "./Motion.astro";
+---
+
+<Default />
+<p class="credits not-content">
+  {Astro.locals.t("eyeshine.madeBy")}
+  <a href="https://www.linkedin.com/in/ra%C3%BAl-garc%C3%ADa-de-marina-maroto-38334153/" rel="me">Raúl García de Marina</a>
+  <span aria-hidden="true">·</span>
+  <a href="https://github.com/eyeshine-dev/eyeshine/blob/main/LICENSE">{Astro.locals.t("eyeshine.license")}</a>
+  <span aria-hidden="true">·</span>
+  <a href="https://github.com/eyeshine-dev/eyeshine">GitHub</a>
+</p>
+<Motion />
+
+<style>
+  .credits { display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--sl-color-hairline-light); font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .credits a { color: var(--sl-color-gray-2); }
+  .credits a:hover { color: var(--sl-color-text-accent); }
+</style>

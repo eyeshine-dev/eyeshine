@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "key": "e85f20adb4355e123b20eeed",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 11782 pixels differ (1.15%, allowed 0.00%) in 2 area(s); displacement region \"booking button\" not found within its maxShift.\nThe images show the 2 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ignore `[data-testid=clock]`\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "0b0d8aae29c0541af926d8472f5278089684e5acf562d4edabeda6086c3e7933",
+      "9932a12840b19cfc44a85541d59f04337240e26d3fccdf00d72edc9150fcb9ef",
+      "84ae5c480b5257cea42c15bf3fe767ad434558cb7974e7ca37533015135cba0a",
+      "9932a12840b19cfc44a85541d59f04337240e26d3fccdf00d72edc9150fcb9ef",
+      "0b0d8aae29c0541af926d8472f5278089684e5acf562d4edabeda6086c3e7933",
+      "441f27fa3e77fe7db6f2f9b003d1d7f52f90f010e88c4c41ab8719453b2a8f49",
+      "45d1725857185c6fbe2131f6eed5e3f6b3015082567d8e1ad34f64f2575060e8"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"displacement\",\n  \"confidence\": 0.9,\n  \"explanation\": \"The 'Book a table' button appears in a different position between baseline and actual (the displacement region check failed), so the button shifted beyond the allowed tolerance.\"\n}",
+    "usage": {
+      "inputTokens": 1299,
+      "outputTokens": 293
+    }
+  },
+  "recordedAt": "2026-12-14T13:16:00.841Z"
+}

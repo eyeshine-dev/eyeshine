@@ -1,0 +1,93 @@
+---
+title: Tu primera baseline
+description: Crea un proyecto pequeño, haz su primera captura y compara con ella.
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+En este tutorial vas a crear una página web pequeña, la lista de precios de una cafetería, y un test que te avisa cuando cambia su aspecto.
+
+Antes de empezar:
+
+- Instala [Node.js](https://nodejs.org) 22.12 o posterior.
+- Elige **Playwright** o **Cypress** para ejecutar los tests. El tutorial sirve para los dos: donde los pasos sean distintos, verás una pestaña para cada uno. Elige la tuya la primera vez y seguirá seleccionada en las demás páginas.
+
+## Crea el proyecto
+
+<Show command="create" />
+
+Esta es la página que vas a probar. Guárdala como `index.html`:
+
+<Show file="page" />
+
+Se ve así:
+
+<Shot name="cafe" alt="La página que vas a probar: Whisker Café y sus tres precios" />
+
+## Instala eyeshine
+
+<Tabs syncKey="runner">
+<TabItem label="Playwright">
+
+<Show command="install" runner="playwright" />
+
+El segundo comando descarga el navegador que usa Playwright.
+
+</TabItem>
+<TabItem label="Cypress">
+
+<Show command="install" runner="cypress" />
+
+El segundo comando descarga el propio Cypress, porque npm puede bloquear esa descarga durante la instalación. Los tests se ejecutan en el Chrome que ya tienes.
+
+</TabItem>
+</Tabs>
+
+## Configura el runner
+
+<Tabs syncKey="runner">
+<TabItem label="Playwright">
+
+<Show file="config" runner="playwright" />
+
+Este reporter reúne los resultados de cada ejecución.
+
+</TabItem>
+<TabItem label="Cypress">
+
+<Show file="config" runner="cypress" />
+
+Este plugin reúne los resultados de cada ejecución. El comando `cy.matchVisual` va en el archivo de soporte:
+
+<Show file="support" runner="cypress" />
+
+</TabItem>
+</Tabs>
+
+Deja fuera de Git los paquetes instalados y los resultados de las ejecuciones:
+
+<Show file="gitignore" />
+
+## Escribe el test
+
+<Show file="test" />
+
+## Ejecútalo dos veces
+
+<Show command="test" output="1-new" />
+
+No había nada con lo que comparar, así que esta captura es ahora la **baseline**: la imagen con la que deben coincidir las siguientes ejecuciones. `menu--price-list--page` identifica la comprobación: archivo del test, título del test y el nombre que le diste.
+
+Vuelve a ejecutar el mismo comando:
+
+<Show output="1-passed" />
+
+:::tip[El nombre es opcional]
+Con `toMatchVisual()`, o `cy.matchVisual()`, la comprobación toma el nombre del test, `menu--price-list`, y las siguientes del mismo test se numeran. Si escribes tus tests en Gherkin, el step `a screenshot is compared` ya viene hecho: [nombres y steps de Gherkin](../../reference/names/).
+:::
+
+:::note[Sube tus baselines a Git]
+Están en `eyeshine/baselines`, en una carpeta por navegador, tamaño de ventana y sistema operativo. El texto se dibuja un poco distinto en un Mac y en Linux, por eso eyeshine nunca compara uno con otro.
+:::

@@ -1,0 +1,41 @@
+---
+title: Ce qui sort de votre machine
+description: Ce qu’envoie eyeshine, à qui, et comment en écarter les données sensibles.
+---
+
+eyeshine n’a ni serveur, ni compte, ni télémétrie. Il n’établit que les connexions que vous configurez.
+
+## Sans modèle
+
+Rien ne sort de votre machine. Les captures, les baselines et les rapports sont des fichiers de votre projet, et l’interface de relecture ne répond qu’à votre propre ordinateur.
+
+## Avec un modèle
+
+eyeshine envoie des images à l’adresse que vous configurez, et seulement quand une vérification diffère de sa baseline :
+
+- **Régions d’IA :** la région avec une petite marge, avant et après, plus l’image de leurs différences et votre règle.
+- **Sauvetages et explications :** les zones modifiées, avant et après. Les sauvetages ajoutent une **copie réduite de la capture entière**.
+
+Avec un modèle local, tout cela reste sur votre ordinateur. Avec un modèle hébergé, ces images sont soumises aux conditions du fournisseur.
+
+Avec GitHub Copilot, si votre offre est individuelle, gratuite ou non, GitHub peut entraîner ses modèles avec les images, sauf si vous [le désactivez](https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies). Elles passent par le SDK de Microsoft, qui est un programme à part. eyeshine désactive la télémétrie de ses sessions, mais le SDK enregistre un identifiant de votre ordinateur dans votre dossier de cache.
+
+:::caution[Ignorer n’est pas masquer]
+Une région `ignore` ne compte pas dans la comparaison, mais elle peut apparaître dans les images envoyées. Si un élément ne doit jamais sortir, masquez-le avant la capture :
+
+```ts title="eyeshine.config.ts"
+export default defineConfig({
+  stabilize: { hide: ["#customer-name", ".iban"] },
+});
+```
+
+Mieux encore : testez avec des données inventées.
+:::
+
+## Sur GitHub
+
+Avec l’action, les images des vérifications qui n’ont pas réussi sont conservées dans une branche de **votre** dépôt, `eyeshine-images`. Si le dépôt est public, elles le sont aussi. `images: "false"` désactive cela.
+
+## Ce site
+
+Il n’a ni cookies ni outil d’analyse. Il retient seulement, dans votre navigateur, le thème et les onglets que vous choisissez.

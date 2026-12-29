@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "key": "1410a8158747c08a2d0102fd",
+  "provider": "openai-compatible",
+  "model": "nemochonk-nano",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 21 pixels differ (0.0021%, allowed 0.00%) in 4 area(s).\nThe images show the 4 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ignore `[data-testid=clock]`\n- ignore `[data-testid=date]`\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "3015bee6de7965d58dbf573fa8c74be0d9d134c1b1f531af7778bdcdab24b823",
+      "a00724092660620e7bd3d01e05b4704797c74d30d5b556f75abc6f2d75c38a43",
+      "a683ce218bc1decfcec1120f22e9b7338086a189b40c7fad3e9a2d990e896881",
+      "e1c6fca01833cbfa7b76d78c06b85a78899be89837de612568eb6edf50ce5cbc",
+      "b4afd2c2d1c9ae3daca2126a0e76a256b8aedad000037e2487e6857e0f059b28",
+      "e1c452edfef0772bbec39df19ddeaafeebe1f5cca476f4e23bc638895b72726b",
+      "bc21c650537b1f0f9b68dd4ee374780bfa183af590fd5a9256f05a550767100e",
+      "cef7962b6908d47ac2ff92cca64ec0b4c9dadd50e0f318852238e3b1e3412ecd",
+      "019a65e31d8f864dd452b3fcd01cf6cc68637168bcc319a5e7801e161e284c18",
+      "c35c1aa3e5a68ed0d1f1c1f28075a9c01406b0c258ce4041243f470c0f28af34",
+      "689601235d63a19a95f1299563f7c6ada8b933125a8a7d89fd243a71ed6a7a8c",
+      "56f35ea3ee4ea9c2c22ec8b11bb79bb38bb2cebc624584dd146b303c8b33205b",
+      "825cefd8f2a0c0c1839467c54fe317723092b1dea727c7eb738de79fe99e2ab7"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": true,\n  \"category\": \"rendering-noise\",\n  \"confidence\": 0.93,\n  \"explanation\": \"The four tiny crops show the same text and layout, with only minimal edge-pixel differences consistent with anti-aliasing or sub-pixel rendering. No visible content, colour, size, or position change is apparent.\"\n}",
+    "usage": {
+      "inputTokens": 1267,
+      "outputTokens": 386
+    }
+  },
+  "recordedAt": "2026-12-29T13:29:56.234Z"
+}

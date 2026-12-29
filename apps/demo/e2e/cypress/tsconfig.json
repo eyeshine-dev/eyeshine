@@ -1,0 +1,10 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "lib": ["es2023", "DOM", "DOM.Iterable"],
+    "types": ["cypress"]
+  },
+  "include": ["**/*.ts"]
+}

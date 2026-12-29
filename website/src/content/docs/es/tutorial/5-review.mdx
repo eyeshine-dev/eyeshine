@@ -1,0 +1,61 @@
+---
+title: Que decida una persona
+description: Qué pasa cuando la IA cree que nadie podría ver un cambio.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+Los navegadores se actualizan y el texto se mueve una fracción de píxel. Nadie lo ve, pero la comparación sí. Por eso la gente deja de fiarse de los tests visuales.
+
+## Mueve el título casi nada
+
+<Show edit="nudge" />
+
+<Show command="test" output="5-rescued" />
+
+En el equipo donde grabamos esto cambian 164 píxeles, casi el triple que con el precio equivocado. Un modelo que mira las imágenes ve lo mismo que verías tú: la misma página. La comprobación queda como **`ai-rescued`**. El test pasa, en ámbar, y alguien tiene que revisarlo.
+
+## Revísalo
+
+<Show command="ui" />
+
+<Shot name="ui-rescued" alt="Comprobación rescatada: los dos veredictos del modelo y las tres decisiones, con baseline nueva, sin ella o como fallo" />
+
+Ves las mismas pruebas que el modelo y lo que ha respondido. Tienes tres opciones, y solo la primera cambia la baseline:
+
+| Decisión | Tecla | Cuándo |
+| --- | --- | --- |
+| **Approve and make it the new baseline** | `u` | El cambio se queda: un navegador actualizado, un diseño nuevo. |
+| **Approve only this time, keep the current baseline** | `a` | Una diferencia puntual: esta ejecución dibujó el texto de otra forma y la siguiente no lo hará. |
+| **Reject, it is a bug** | `r` | Alguien tiene que arreglarlo. El test falla desde ese momento. |
+
+## Apruébalo solo esta vez
+
+Pulsa `a`, o hazlo desde la terminal:
+
+<Show command="approve" output="5-approve" />
+
+Vuelve a ejecutar el test:
+
+<Show output="5-approved" />
+
+La aprobación se mantiene aunque el reloj siga corriendo, porque lo que ignoras no la afecta. Si cambia cualquier otra cosa, eyeshine pide otra revisión.
+
+Pero la baseline es la misma de antes, y tu aprobación solo está en este ordenador. La pull request volverá a preguntar, y los equipos de tus compañeros también.
+
+## O conviértelo en la nueva baseline
+
+Has movido el título y se va a quedar ahí, así que en este caso es la opción correcta. Pulsa `u`, o:
+
+<Show command="update" output="5-update" />
+
+Ejecuta el test. Pasa, en verde, y cuando subas la imagen nueva nadie tendrá que volver a mirar ese cambio.
+
+:::tip[¿Te has equivocado?]
+Decide otra vez: cuenta la última decisión. Si has cambiado la baseline por error y todavía no la has subido, `git restore eyeshine/baselines` recupera la imagen anterior.
+:::
+
+:::note[Tú decides cuánto puede hacer la IA]
+En `eyeshine.config.ts`, el valor por defecto es `rescue: "review"`. Con `"off"` nunca rescata nada, y con `"pass"` rescata sin preguntar a nadie.
+:::

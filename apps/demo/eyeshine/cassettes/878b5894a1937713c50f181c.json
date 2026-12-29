@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "key": "878b5894a1937713c50f181c",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 6604 pixels differ (0.57%, allowed 0.00%) in 1 area(s).\nThe images show the 1 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ai \"clock\"\n- ai \"promotion\"\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "14d2e7d5a800f673b4fdaa78ab9bb5133b8dea8482c1aa9a110ecc484bffa71a",
+      "ce50ac55c7377c64a4d46d6a531312f6ca14917a3330b6ab98fe8e71eb7293b0",
+      "b68b4e0724f66227f6b43e608ffb9200df3b2f759c8fe4b6db0ed8e0a35da861",
+      "d79fa12bbe49ff6a0991ff26d342938684cbc0431bd016c9f52ed1ef392c1e77"
+    ]
+  },
+  "response": {
+    "text": "{\"equivalent\": false, \"category\": \"style-change\", \"confidence\": 0.98, \"explanation\": \"The 'See the menu' button changed from orange to blue; the text and shape are identical but the fill colour is clearly different, which is not covered by any allowed region rule.\"}",
+    "usage": {
+      "inputTokens": 1086,
+      "outputTokens": 197
+    }
+  },
+  "recordedAt": "2026-12-14T12:36:31.324Z"
+}

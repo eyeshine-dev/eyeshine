@@ -1,0 +1,77 @@
+{
+  "$comment": "Expected status of each check per regression variant (DEMO_VARIANT). Checks not listed must have the `default` status. `brokenRules`: AI rules the variant breaks (ground truth for eval).",
+  "default": "passed",
+  "variants": {
+    "layout-shift": {
+      "description": "The hero gains 88 px of top padding: everything below it moves down.",
+      "expect": {
+        "home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page": "ai-rejected"
+      }
+    },
+    "fab-shift": {
+      "description": "The floating booking button moves 12 px up: within the displacement region's maxShift.",
+      "expect": {}
+    },
+    "fab-far": {
+      "description": "The floating booking button moves 200 px left: outside its displacement region.",
+      "expect": {
+        "home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page": "ai-rejected",
+        "menu--menu--menu-page--page": "ai-rejected",
+        "visit--visit--from-the-menu-to-a-table": "ai-rejected"
+      }
+    },
+    "color-change": {
+      "description": "The call-to-action button turns blue.",
+      "expect": {
+        "home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page": "ai-rejected"
+      }
+    },
+    "font-size": {
+      "description": "The base font size grows from 16 px to 17 px.",
+      "expect": {
+        "home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page": "ai-rejected",
+        "menu--menu--menu-page--page": "ai-rejected",
+        "home--home--a-resident-s-card--milo": "ai-rejected",
+        "menu--menu--header-with-a-tolerant-clock--header": "ai-rejected",
+        "book--booking--booking-form--form": "ai-rejected",
+        "book--booking--confirmation-after-booking--confirmation": "ai-rejected",
+        "visit--visit--from-the-menu-to-a-table": "ai-rejected"
+      }
+    },
+    "missing-item": {
+      "description": "The brownie disappears from the menu.",
+      "expect": {
+        "menu--menu--menu-page--page": "ai-rejected",
+        "visit--visit--from-the-menu-to-a-table": "ai-rejected"
+      }
+    },
+    "promo-wrong": {
+      "description": "The promotion banner announces a closure instead of a promotion.",
+      "expect": {
+        "home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page": "ai-rejected"
+      },
+      "brokenRules": ["promotion"]
+    },
+    "price-change": {
+      "description": "The latte price changes to €3.10.",
+      "expect": {
+        "menu--menu--menu-page--page": "ai-rejected",
+        "visit--visit--from-the-menu-to-a-table": "ai-rejected"
+      }
+    },
+    "broken-image": {
+      "description": "Milo's drawing is replaced by a broken-image placeholder.",
+      "expect": {
+        "home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page": "ai-rejected",
+        "home--home--a-resident-s-card--milo": "ai-rejected"
+      }
+    },
+    "render-noise": {
+      "description": "The page titles are laid out 0.01 px wider: only anti-aliasing changes on the home page (the menu title stays below the pixel threshold); the AI rescue accepts it, pending review.",
+      "expect": {
+        "home--home--whole-page-with-ai-rules-for-the-clock-and-the-promotion--page": "ai-rescued",
+        "visit--visit--from-the-menu-to-a-table_2": ["passed", "ai-rescued"]
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "key": "66e2670fb74182e607f05786",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 15977 pixels differ (1.37%, allowed 0.00%) in 3 area(s).\nThe images show the 3 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ai \"clock\"\n- ai \"promotion\"\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "af54a7b39c581d162b64b6f728b3b44421c7447c9e6cee566a3a008e3e3d2dff",
+      "19367389d3e180d8dae11ea80ef8e0e44eee4bba4f00139a29e72c191e3306e4",
+      "5a419cfc7fb79e656c8f0b8359a85be9bad726f170d7782dce1c28842287a864",
+      "5b9b9a2a8c7044aaec35c3b5be75765efe003d94ebd0fdb8d9e45e63439f914d",
+      "a337e6674151e6aa8847e0a328b0d974dc5145dfad264cd5de4bcb925d61c1f0",
+      "c9dd1493d9c1b99320cf4a2db846039e28bc4f747273764a28851acf32cc53c4",
+      "e52330cb4d84fa7476a13ba50cbc206a5f9c5cf98578156015f1a28e9c9904d2",
+      "f152e55447570aaf3d14f617f3d928d3733c8c61258bf65ee087aec1bce71e18",
+      "bc734a723b0c7327f361571eb4f5469eef18e62501cdd28f4c35298885b2c794",
+      "3fe59e3aaf0970793111d11d0513595e37348aa8dbe6e801f63f3252806e101c"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"missing-element\",\n  \"confidence\": 0.97,\n  \"explanation\": \"The orange cat illustration in the 'Milo' card is replaced by a gray placeholder box (broken/missing image), and the name/description text has shifted down as a result.\"\n}",
+    "usage": {
+      "inputTokens": 1579,
+      "outputTokens": 198
+    }
+  },
+  "recordedAt": "2026-12-14T12:36:50.653Z"
+}

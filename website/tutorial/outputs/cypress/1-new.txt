@@ -1,0 +1,3 @@
+eyeshine: 1 check — 1 new
+  + menu--price-list--page: New baseline written for "menu--price-list--page" (chrome-1000x660@1x-linux)
+Run: ~/cat-cafe/.eyeshine/runs/20261229-111344-ebe3

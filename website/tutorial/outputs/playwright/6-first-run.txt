@@ -1,0 +1,3 @@
+eyeshine: 1 check — 1 failed
+  ✗ menu--price-list--page: No baseline for "menu--price-list--page" (chromium-1280x720@1x-linux)
+Run: ~/cat-cafe/.eyeshine/runs/20261229-111339-38d2

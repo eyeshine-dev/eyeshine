@@ -1,0 +1,61 @@
+---
+title: Let a person decide
+description: What happens when the AI thinks that nobody could see a change.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+Browsers get updated, and text moves by a fraction of a pixel. Nobody can see it, but the comparison can. That is what makes people stop trusting visual tests.
+
+## Move the title by almost nothing
+
+<Show edit="nudge" />
+
+<Show command="test" output="5-rescued" />
+
+On the machine where we recorded this, 164 pixels are different, almost three times more than with the wrong price. A model that looks at the pictures sees what you would see: the same page. The check becomes **`ai-rescued`**. The test passes, in amber, and somebody has to review it.
+
+## Review it
+
+<Show command="ui" />
+
+<Shot name="ui-rescued" alt="Rescued check: the model's two verdicts and the three decisions, with a new baseline or without it, or a bug" />
+
+You see the same evidence as the model, and what it answered. You have three choices, and only the first one changes the baseline:
+
+| Decision | Key | When |
+| --- | --- | --- |
+| **Approve and make it the new baseline** | `u` | The change stays: a browser update, a new design. |
+| **Approve only this time, keep the current baseline** | `a` | A one-off difference: this run drew the text in another way, and the next one will not. |
+| **Reject, it is a bug** | `r` | Somebody has to fix it. The test fails from then on. |
+
+## Approve it only this time
+
+Press `a`, or do it from the terminal:
+
+<Show command="approve" output="5-approve" />
+
+Run the test again:
+
+<Show output="5-approved" />
+
+The approval holds even though the clock keeps running, because what you ignore does not affect it. If anything else changes, eyeshine asks for a new review.
+
+But the baseline is the same as before, and your approval is only on this computer. The pull request will ask again, and so will your colleagues' computers.
+
+## Or make it the new baseline
+
+You moved the title and it is going to stay there, so in this case this is the right choice. Press `u`, or:
+
+<Show command="update" output="5-update" />
+
+Run the test. It passes, in green, and once you commit the new picture nobody has to look at that change again.
+
+:::tip[Changed your mind?]
+Decide again: the last decision counts. If you replaced the baseline by mistake and have not committed it yet, `git restore eyeshine/baselines` brings the previous picture back.
+:::
+
+:::note[You decide how much the AI may do]
+In `eyeshine.config.ts`, `rescue: "review"` is the default. `"off"` never rescues anything, and `"pass"` rescues without asking a person.
+:::

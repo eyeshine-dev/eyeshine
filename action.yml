@@ -1,0 +1,131 @@
+name: eyeshine
+description: Visual test results, the eyeshine/review commit status and /eyeshine approve|reject commands on pull requests.
+author: eyeshine
+branding:
+  icon: eye
+  color: purple
+
+inputs:
+  command:
+    description: >-
+      "decisions" before your visual tests (fetches the decisions made in the pull request, so that they hold), "report"
+      after them (job summary, comment with images, review status) or "review" in an issue_comment workflow (handles the
+      /eyeshine commands and the review boxes).
+    required: false
+    default: report
+  version:
+    description: eyeshine version used by the "review" command (the others use the project's own install).
+    required: false
+    default: latest
+  working-directory:
+    description: >-
+      Directory of the project with the visual tests ("decisions" and "report" commands), when it is not the repository
+      root.
+    required: false
+    default: "."
+  report:
+    description: >-
+      Upload the HTML report as an artifact that opens in the browser, and link it in the comment ("false" to disable).
+    required: false
+    default: "true"
+  report-name:
+    description: Name of that artifact, without ".html". Give each job its own when several jobs of a workflow report.
+    required: false
+    default: eyeshine-report
+  report-url:
+    description: Link to a report that you publish yourself, instead of that artifact.
+    required: false
+    default: ""
+  allow-self-approval:
+    description: >-
+      Let pull-request authors approve their own visual changes ("false" to require someone else). Approving the pull
+      request itself is still governed by branch protection.
+    required: false
+    default: "true"
+  images:
+    description: Publish baseline, actual and diff images in the comment ("false" to disable).
+    required: false
+    default: "true"
+  images-branch:
+    description: Branch that stores the comment images (created when missing; needs contents write).
+    required: false
+    default: eyeshine-images
+  dispatch-workflow:
+    description: >-
+      "review" command: workflow file (e.g. visual.yml, with a workflow_dispatch trigger) to start on the pull request
+      branch after a baseline update; needs actions write. Without it, someone has to press "Approve workflows to run":
+      GitHub holds the pull_request runs of every commit made by a workflow.
+    required: false
+    default: ""
+  token:
+    description: Token for the GitHub API (pull-requests, issues and statuses write; contents write for images).
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    # The report is a help, not a result: a problem with it must not hide the comment and the status.
+    - name: eyeshine report
+      id: report
+      if: inputs.command == 'report' && inputs.report != 'false' && inputs.report-url == ''
+      continue-on-error: true
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        EYESHINE_REPORT_NAME: ${{ inputs.report-name }}
+      run: |
+        set -euo pipefail
+        if ! [[ "$EYESHINE_REPORT_NAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
+          echo "Invalid report-name: $EYESHINE_REPORT_NAME" >&2; exit 2
+        fi
+        file="$RUNNER_TEMP/$EYESHINE_REPORT_NAME.html"
+        npx --no-install eyeshine report --single-file "$file"
+        echo "file=$file" >> "$GITHUB_OUTPUT"
+    - name: Upload the report
+      id: upload
+      if: steps.report.outputs.file != ''
+      continue-on-error: true
+      uses: actions/upload-artifact@v7
+      with:
+        path: ${{ steps.report.outputs.file }}
+        archive: false
+    - name: eyeshine github
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      # Inputs reach the script through the environment only, never by interpolation (no command injection).
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        EYESHINE_COMMAND: ${{ inputs.command }}
+        EYESHINE_VERSION: ${{ inputs.version }}
+        EYESHINE_REPORT_URL: ${{ inputs.report-url || steps.upload.outputs.artifact-url }}
+        EYESHINE_ALLOW_SELF_APPROVAL: ${{ inputs.allow-self-approval }}
+        EYESHINE_IMAGES: ${{ inputs.images }}
+        EYESHINE_IMAGES_BRANCH: ${{ inputs.images-branch }}
+        EYESHINE_DISPATCH_WORKFLOW: ${{ inputs.dispatch-workflow }}
+      run: |
+        set -euo pipefail
+        case "$EYESHINE_COMMAND" in
+          decisions)
+            npx --no-install eyeshine github decisions
+            ;;
+          report)
+            args=(github)
+            if [ -n "$EYESHINE_REPORT_URL" ]; then args+=(--report-url "$EYESHINE_REPORT_URL"); fi
+            if [ "$EYESHINE_IMAGES" = "false" ]; then args+=(--no-images); fi
+            npx --no-install eyeshine "${args[@]}"
+            ;;
+          review)
+            if ! [[ "$EYESHINE_VERSION" =~ ^(latest|[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?)$ ]]; then
+              echo "Invalid version: $EYESHINE_VERSION" >&2; exit 2
+            fi
+            # Runs the published package: the pull request's code is never checked out or executed here.
+            if [ -n "$EYESHINE_DISPATCH_WORKFLOW" ] && ! [[ "$EYESHINE_DISPATCH_WORKFLOW" =~ ^[A-Za-z0-9._-]+\.ya?ml$ ]]; then
+              echo "Invalid dispatch-workflow: $EYESHINE_DISPATCH_WORKFLOW" >&2; exit 2
+            fi
+            npx --yes "eyeshine@$EYESHINE_VERSION" github review
+            ;;
+          *)
+            echo "Unknown command: $EYESHINE_COMMAND (use decisions, report or review)" >&2; exit 2
+            ;;
+        esac

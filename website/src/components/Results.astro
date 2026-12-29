@@ -1,0 +1,25 @@
+---
+interface Props {
+  passed: string;
+  failed: string;
+  rejected: string;
+  rescued: string;
+}
+const { passed, failed, rejected, rescued } = Astro.props;
+const rows = [["passed", passed], ["failed", failed], ["ai-rejected", rejected], ["ai-rescued", rescued]];
+---
+
+<dl class="results not-content">
+  {rows.map(([name, text]) => <div><dt class={name}>{name}</dt><dd>{text}</dd></div>)}
+</dl>
+
+<style>
+  .results { display: grid; margin: 0; border-top: 1px solid var(--sl-color-hairline-light); }
+  .results div { display: grid; grid-template-columns: 9.5rem 1fr; gap: 0.25rem 1.5rem; padding: 0.9rem 0; border-bottom: 1px solid var(--sl-color-hairline-light); }
+  dt { justify-self: start; align-self: start; padding: 0.1rem 0.55rem; border-radius: 0.3rem; font: 700 var(--sl-text-sm) / 1.6 var(--__sl-font-mono); }
+  dd { margin: 0; }
+  .passed { background: #58dcc4; color: #04211c; }
+  .failed, .ai-rejected { background: #ff8a6b; color: #2b0d05; }
+  .ai-rescued { background: #ffcf5a; color: #2d2000; }
+  @media (max-width: 40rem) { .results div { grid-template-columns: 1fr; } }
+</style>

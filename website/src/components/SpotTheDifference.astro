@@ -1,0 +1,118 @@
+---
+// Two real captures of the tutorial project and the pixels eyeshine found (scripts/screenshots.mjs).
+import { Image } from "astro:assets";
+import before from "../assets/spot/before.png";
+import nudgeGlow from "../assets/spot/nudge-glow.png";
+import nudge from "../assets/spot/nudge.png";
+import pixels from "../assets/spot/pixels.json";
+import priceGlow from "../assets/spot/price-glow.png";
+import price from "../assets/spot/price.png";
+
+interface Case {
+  label: string;
+  result: string;
+  text: string;
+}
+interface Props {
+  price: Case;
+  nudge: Case;
+  before: string;
+  after: string;
+  slider: string;
+  lightsOff: string;
+  lightsOn: string;
+  alt: string;
+  choose: string;
+}
+const t = Astro.props;
+const cases = [
+  { id: "price", ...t.price, after: price, glow: priceGlow, count: pixels.price },
+  { id: "nudge", ...t.nudge, after: nudge, glow: nudgeGlow, count: pixels.nudge },
+];
+const picture = { widths: [640], loading: "eager" as const, format: "png" as const };
+---
+
+<spot-difference class="spot not-content" data-case="price">
+  <div class="cases" role="group" aria-label={t.choose}>
+    {cases.map((c, i) => <button type="button" data-pick={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.label}</button>)}
+  </div>
+  <div class="stage">
+    <Image src={before} alt={t.alt} {...picture} />
+    {cases.map((c) => <Image src={c.after} alt="" class="after" data-for={c.id} {...picture} />)}
+    <span class="dark" aria-hidden="true"></span>
+    {cases.map((c) => (
+      <span class="glow" data-for={c.id} aria-hidden="true"><i style={`--mask:url(${c.glow.src})`}></i></span>
+    ))}
+    <span class="tag tag-before" aria-hidden="true">{t.before}</span>
+    <span class="tag tag-after" aria-hidden="true">{t.after}</span>
+    <span class="line" aria-hidden="true"></span>
+    <input type="range" min="0" max="100" value="50" aria-label={t.slider} />
+  </div>
+  <div class="below">
+    <div aria-live="polite">
+      {cases.map((c) => (
+        <p data-for={c.id}><strong class={`result ${c.result}`}>{c.result}</strong> <b>{c.count} px</b> {c.text}</p>
+      ))}
+    </div>
+    <button type="button" class="lights" aria-pressed="false" data-off={t.lightsOff} data-on={t.lightsOn}>{t.lightsOff}</button>
+  </div>
+</spot-difference>
+
+<script>
+  customElements.define(
+    "spot-difference",
+    class extends HTMLElement {
+      connectedCallback() {
+        const slider = this.querySelector("input") as HTMLInputElement;
+        slider.addEventListener("input", () => this.style.setProperty("--split", `${slider.value}%`));
+        const picks = this.querySelectorAll<HTMLButtonElement>("[data-pick]");
+        for (const pick of picks)
+          pick.addEventListener("click", () => {
+            this.dataset.case = pick.dataset.pick;
+            for (const other of picks) other.setAttribute("aria-pressed", String(other === pick));
+          });
+        const lights = this.querySelector(".lights") as HTMLButtonElement;
+        lights.addEventListener("click", () => {
+          const off = lights.getAttribute("aria-pressed") !== "true";
+          lights.setAttribute("aria-pressed", String(off));
+          lights.textContent = (off ? lights.dataset.on : lights.dataset.off) ?? "";
+          this.toggleAttribute("data-dark", off);
+        });
+      }
+    },
+  );
+</script>
+
+<style>
+  .spot { --split: 50%; display: grid; gap: 0.9rem; max-width: 52rem; }
+  .cases { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  button { font: inherit; font-size: var(--sl-text-sm); font-weight: 600; cursor: pointer; color: var(--sl-color-gray-2); background: none; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; padding: 0.45rem 0.9rem; }
+  button:hover { border-color: var(--sl-color-gray-3); color: var(--sl-color-white); }
+  .cases [aria-pressed="true"] { background: var(--sl-color-gray-5); color: var(--sl-color-white); }
+  .stage { position: relative; aspect-ratio: 640 / 340; overflow: hidden; border-radius: 0.6rem; background: #fff8ee; }
+  .stage > :global(*) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+  .stage :global(.after) { clip-path: inset(0 0 0 var(--split)); }
+  .dark { background: #06100f; opacity: 0; transition: opacity 0.5s; }
+  /* The mask would cut the halo, so the shadow goes on its parent. */
+  .glow { --shine: #ffcf5a; opacity: 0; transition: opacity 0.5s 0.15s; filter: drop-shadow(0 0 2px var(--shine)) drop-shadow(0 0 7px var(--shine)) drop-shadow(0 0 22px var(--shine)); }
+  .glow[data-for="price"] { --shine: #ff8a6b; }
+  .glow i { display: block; height: 100%; background: color-mix(in srgb, var(--shine) 60%, white); mask: var(--mask) 0 0 / 100% 100%; }
+  .stage > .line { left: var(--split); width: 2px; margin-left: -1px; background: #17333a; transition: opacity 0.3s; }
+  .stage > .tag { inset: auto auto 0.7rem; width: auto; height: auto; padding: 0.1rem 0.6rem; border-radius: 0.3rem; font-size: var(--sl-text-xs); font-weight: 700; color: #0b181a; transition: opacity 0.3s; }
+  .stage > .tag-before { left: 0.7rem; background: #ffcf5a; }
+  .stage > .tag-after { right: 0.7rem; background: #58dcc4; }
+  input { cursor: ew-resize; opacity: 0; }
+  .stage:has(input:focus-visible) { outline: 3px solid var(--sl-color-accent); outline-offset: 3px; }
+  [data-dark] .stage { background: #0b1312; }
+  [data-dark] .dark { opacity: 0.965; }
+  [data-dark] .glow { opacity: 1; }
+  [data-dark] .line, [data-dark] .tag { opacity: 0; }
+  .spot[data-case="price"] :global([data-for="nudge"]), .spot[data-case="nudge"] :global([data-for="price"]) { display: none; }
+  .below { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem 2rem; }
+  .below > div { flex: 1 1 22rem; }
+  .lights { flex: none; }
+  .result { padding: 0.1rem 0.55rem; border-radius: 0.3rem; font-family: var(--__sl-font-mono); font-size: var(--sl-text-sm); }
+  .failed { background: #ff8a6b; color: #2b0d05; }
+  .ai-rescued { background: #ffcf5a; color: #2d2000; }
+  @media (prefers-reduced-motion: reduce) { .dark, .glow, .line, .tag { transition: none; } }
+</style>

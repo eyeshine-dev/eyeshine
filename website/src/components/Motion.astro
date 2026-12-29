@@ -1,0 +1,92 @@
+---
+// Movement of the whole site: the header leaves while reading down and comes back on the way up, elements rise as they
+// appear, and a line shows how much is left. With "reduce motion" nothing moves except the reading line.
+---
+
+<script>
+  const root = document.documentElement;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // --- Header and reading line
+  const line = document.createElement("div");
+  line.className = "reading-line";
+  line.setAttribute("aria-hidden", "true");
+  document.body.append(line);
+
+  const START = 120; // The header stays while the top of the page is near.
+  const SLACK = 6; // Ignores the trembling of a finger or a trackpad.
+  let last = scrollY;
+  let waiting = false;
+
+  const busy = () =>
+    document.querySelector(".page > .header :focus-visible, #starlight__sidebar:popover-open, dialog[open], #starlight__mobile-toc[open]") !== null;
+  const update = () => {
+    waiting = false;
+    const y = Math.max(0, scrollY);
+    const length = root.scrollHeight - innerHeight;
+    line.style.transform = `scaleX(${length > 0 ? Math.min(1, y / length) : 0})`;
+    if (Math.abs(y - last) < SLACK && y > START) return;
+    root.toggleAttribute("data-header-away", y > START && y > last && !busy());
+    last = y;
+  };
+  const schedule = () => {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(update);
+  };
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule, { passive: true });
+  // Tab reaches the links of the header also when it is away.
+  document.querySelector(".page > .header")?.addEventListener("focusin", () => root.removeAttribute("data-header-away"));
+  update();
+
+  // --- Wide tables scroll sideways: with the keyboard too.
+  const tables = document.querySelectorAll<HTMLElement>(".sl-markdown-content table");
+  const reachable = () => {
+    for (const table of tables) table.toggleAttribute("tabindex", table.scrollWidth > table.clientWidth);
+    for (const table of document.querySelectorAll<HTMLElement>("table[tabindex]")) table.tabIndex = 0;
+  };
+  addEventListener("resize", reachable, { passive: true });
+  reachable();
+
+  // --- Elements that rise as they appear. Only what is below the screen is prepared: nothing visible disappears, and
+  // without JavaScript everything is there.
+  if (!still && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let order = 0;
+        for (const { isIntersecting, target, boundingClientRect } of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          const element = target as HTMLElement;
+          // Coming from below, they were already read.
+          if (boundingClientRect.top < 0) element.classList.remove("reveal");
+          else {
+            element.style.transitionDelay = `${Math.min(order++, 4) * 70}ms`;
+            element.classList.add("shown");
+            element.addEventListener(
+              "transitionend",
+              () => {
+                element.classList.remove("reveal");
+                element.style.transitionDelay = "";
+              },
+              { once: true },
+            );
+          }
+        }
+      },
+      { rootMargin: "0px 0px -7% 0px" },
+    );
+    for (const element of document.querySelectorAll<HTMLElement>(
+      ".sl-markdown-content > :not(.path, .results, script, style), .path > li, .results > div, .pagination-links > a",
+    ))
+      if (element.getBoundingClientRect().top > innerHeight) {
+        element.classList.add("reveal");
+        observer.observe(element);
+      }
+    // Paper has no scroll.
+    addEventListener("beforeprint", () => {
+      for (const element of document.querySelectorAll(".reveal")) element.classList.remove("reveal");
+    });
+  }
+</script>

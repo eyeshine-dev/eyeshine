@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-variant="">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Whisker Café — Book</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true" focusable="false">
+          <path
+            d="M14 26 L10 8 L26 16 Z M50 26 L54 8 L38 16 Z"
+            fill="currentColor"
+          />
+          <ellipse cx="32" cy="38" rx="24" ry="21" fill="currentColor" />
+          <circle cx="23" cy="34" r="3.4" fill="#fff7ed" />
+          <circle cx="41" cy="34" r="3.4" fill="#fff7ed" />
+          <path d="M28 44 Q32 48 36 44" stroke="#fff7ed" stroke-width="2.5" fill="none" />
+        </svg>
+        <span>Whisker Café</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="book.html">Book</a>
+      </nav>
+      <span class="clock" data-testid="clock">--:--:--</span>
+    </header>
+
+    <main>
+      <h1>Book a table</h1>
+
+      <form class="booking" data-testid="booking-form">
+        <label>
+          Name
+          <input type="text" name="name" data-testid="name" />
+        </label>
+        <label>
+          Date
+          <input type="date" name="date" data-testid="date" />
+        </label>
+        <label>
+          Time
+          <select name="time" data-testid="time">
+            <option>12:00</option>
+            <option>13:00</option>
+            <option>14:00</option>
+            <option>15:00</option>
+            <option>16:00</option>
+            <option>17:00</option>
+            <option>18:00</option>
+            <option>19:00</option>
+            <option>20:00</option>
+          </select>
+        </label>
+        <label>
+          Guests
+          <input type="number" name="guests" min="1" max="8" value="2" data-testid="guests" />
+        </label>
+        <button type="submit">Book table</button>
+      </form>
+
+      <p class="confirmation" data-testid="confirmation" hidden>
+        Thanks! We'll purr-sonally confirm by email.
+      </p>
+
+      <aside class="notice">We keep two tables free for walk-ins.</aside>
+    </main>
+
+    <a class="fab" data-testid="fab" href="book.html">Book a table</a>
+
+    <footer class="site-footer">Whisker Café · Open daily 9:00–20:00 · 11 Latte Lane</footer>
+  </body>
+</html>

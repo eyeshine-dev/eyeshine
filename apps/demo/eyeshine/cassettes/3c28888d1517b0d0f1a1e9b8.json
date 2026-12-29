@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "key": "3c28888d1517b0d0f1a1e9b8",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 8 pixels differ (0.0007%, allowed 0.00%) in 4 area(s).\nThe images show the 4 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ai \"clock\"\n- ai \"promotion\"\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "33875c58fd1f389bb74ac262ede9311b3cc7216bc2e1f046ed874dce7052cd7f",
+      "c6ca21d4b8bd275dbd0dfa11778daa0aec766ade05033251a5100bc23a7ca20b",
+      "83189609501bcbed988b68c2c416554f73842f5c54eb5251870604d2ea6710d7",
+      "b16c7df2bc4c7dc9b1161130e2f25be7420baf10d11e88c28b2dd48b39c6e7de",
+      "ecf057a5f4a7fd747d9f4570d0b59662b0ab24f6a5e37d67b44fbce25c4a31e1",
+      "b5608cf4d5b73f60de9dee540f81ed77e3520564322850e980720597d36ae13f",
+      "abc6280a1b069325a5f3c2358cb30f75cf071265e186e2ff64761c1c8b56cd17",
+      "b8e95dc23703bf64df48ad3294ee31c5cdba44d17717bd1cfaadb1397473890e",
+      "72451c2562b488105e66cb13d18e0d1bc7668953e6e5d7a681f994612263b723",
+      "d1317eefe10226371206dd2f6c9e853bbd1b3329bf95237f25fd96dc3c8a1050",
+      "d12ead15b50aa42234f75b79fa4eaa54aaef7dd3caa6a2d6bd04ee4a10656b36",
+      "77f47f1fbb88344d25c7c85e5d8d1746406e6241ba170da690b9b31715e065c0",
+      "5eadf2114206962270daa29dc7d756039bf03e24e206d66f8964f010930c0bcf"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": true,\n  \"category\": \"rendering-noise\",\n  \"confidence\": 0.92,\n  \"explanation\": \"The 8 differing pixels are confined to glyph edges (letters 'ee', 'ts', 'e,', 'at') and are almost entirely yellow anti-aliasing with only a couple of stray red pixels; the text content and layout are unchanged.\"\n}",
+    "usage": {
+      "inputTokens": 1793,
+      "outputTokens": 391
+    }
+  },
+  "recordedAt": "2026-12-14T13:16:57.756Z"
+}

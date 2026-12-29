@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "key": "52f82b75488033a81c5ba124",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 819 pixels differ (1.03%, allowed 0.00%) in 3 area(s).\nThe images show the 3 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- tolerance \"clock\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "c53066e4caa5e450afbe555cc16dfdd4edc6bd1cce29c38fe5dc303b5a1750f0",
+      "b6ffed374128b7506cfa576452a9175a0a7549d15914a977527593fe9fba244e",
+      "88e2f26c4e0c9f17e781b0aae5d7bf1e1153603740826dbb1ce88bbfb58789ce",
+      "1ca32d6bd1bc21a12c9b7683921fdb5a145da877fd82d88f94568450398263e2",
+      "6fcc1a086da46391e94f7eeb7c10013842f1098e0edf264f6365ea282df27b03",
+      "d147827a23a761408c43df78d248d91747aad107d8388bdff4a280b0e292b7ac",
+      "29e94351ada3ecd842b800a29787ac29665e4c429308bfbb6b189092311a0545",
+      "6fbbc57893fe65a88e5742696266a59f0669e2f2a74bcef7ae71957b77a47da7",
+      "f3ac521de04e38d0430f89cb15f80ab4566f659882ca7820b3f354042d350d0f",
+      "f997c69e4074de6c8f44f520d7aa83c61b18e0578e3c1ba75f7b296fea0ce49d"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"displacement\",\n  \"confidence\": 0.9,\n  \"explanation\": \"The 'Book', 'Menu' and 'Home' navigation labels are all shifted horizontally (a few pixels to the right) in the actual screenshot, changing their positions relative to the baseline.\"\n}",
+    "usage": {
+      "inputTokens": 1320,
+      "outputTokens": 376
+    }
+  },
+  "recordedAt": "2026-12-14T12:36:38.994Z"
+}

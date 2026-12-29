@@ -1,0 +1,41 @@
+---
+title: What leaves your machine
+description: What eyeshine sends, to whom, and how to keep sensitive data out of it.
+---
+
+eyeshine has no server, no account and no telemetry. It only makes the connections that you configure.
+
+## Without a model
+
+Nothing leaves your machine. Captures, baselines and reports are files in your project, and the review UI only answers to your own computer.
+
+## With a model
+
+eyeshine sends pictures to the address that you configure, and only when a check is different from its baseline:
+
+- **AI regions:** the region with a small margin, before and after, plus the picture of their differences and your rule.
+- **Rescues and explanations:** the changed areas, before and after. Rescues add a **reduced copy of the whole capture**.
+
+With a local model, all of that stays on your computer. With a hosted one, the provider's terms apply to those pictures.
+
+With GitHub Copilot, GitHub may train its models with the pictures if your plan is an individual one, free or not, unless you [turn it off](https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies). They travel through Microsoft's SDK, a separate program. eyeshine turns off the telemetry of its sessions, but it stores an identifier of your computer in your cache folder.
+
+:::caution[Ignoring is not hiding]
+An `ignore` region does not count in the comparison, but it can appear in the pictures that are sent. If something must never leave, hide it before the capture:
+
+```ts title="eyeshine.config.ts"
+export default defineConfig({
+  stabilize: { hide: ["#customer-name", ".iban"] },
+});
+```
+
+Better still, test with invented data.
+:::
+
+## On GitHub
+
+With the action, the pictures of the checks that did not pass are saved in a branch of **your** repository, `eyeshine-images`. If the repository is public, so are they. `images: "false"` turns this off.
+
+## This website
+
+It has no cookies and no analytics. It only remembers, in your browser, the theme and the tabs you choose.

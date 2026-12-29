@@ -1,0 +1,92 @@
+---
+title: Revisa en las pull requests
+description: Ejecuta los tests en GitHub Actions y aprueba los cambios desde la pull request.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+import Tiger from "@components/Tiger.astro";
+
+En tu equipo tienes la interfaz de revisión. Cuando trabajas con más gente, el sitio natural es la pull request.
+
+## Dos workflows
+
+El primero ejecuta los tests y publica los resultados:
+
+<Show workflow="visual" />
+
+El segundo atiende a los comentarios y casillas de la pull request. Nunca ejecuta el código de la pull request:
+
+<Show workflow="review" />
+
+Sube los dos, con tus tests y tus baselines, y abre una pull request.
+
+## La primera ejecución
+
+Si hiciste las baselines en un Mac o en Windows, la primera ejecución falla: todavía no hay ninguna para Linux.
+
+<Show output="6-first-run" />
+
+No necesitas un equipo con Linux. Mira la captura en el comentario y marca **Approve and make it the new baseline**:
+
+<Shot name="pr-first-run" alt="Comentario en la pull request: no hay baseline para Linux, la captura y la casilla para convertirla en baseline" />
+
+El bot la guarda en tu rama con un commit y vuelve a lanzar los tests visuales:
+
+<Shot name="pr-accepted" alt="La casilla está marcada y el bot responde con el commit de la nueva baseline" />
+
+El resultado llega en un comentario nuevo, que dice qué ha cambiado respecto al anterior. Los comentarios antiguos se quedan como historial, ya sin casillas.
+
+Tus otros workflows se quedan esperando: GitHub no los lanza cuando el commit es de un bot. Pulsa **Approve workflows to run** al final de la pull request.
+
+## Las demás ejecuciones
+
+Cuando una comprobación necesita a una persona, el comentario trae la explicación, las tres imágenes y las casillas. El estado `eyeshine/review` sigue en rojo hasta que alguien decide:
+
+<Shot name="pr-pending" alt="Comentario con una comprobación rescatada pendiente de revisión y el estado eyeshine/review en rojo" />
+
+Las casillas son las tres opciones de la página anterior. Si marcas **Approve only this time**, el bot anota quién lo ha decidido y el estado se pone en verde:
+
+<Shot name="pr-approved" alt="Approve only this time está marcado, el bot lo confirma y el estado eyeshine/review está en verde" />
+
+Las siguientes ejecuciones lo respetan: mientras las diferencias sean las mismas, no se vuelve a preguntar al modelo. La baseline no cambia, así que, si la diferencia sigue ahí, la próxima pull request volverá a preguntar. Cuando el cambio se queda, marca **Approve and make it the new baseline**: el bot la guarda en tu rama, como en la primera ejecución.
+
+Una comprobación que falla solo ofrece la nueva baseline. Si el cambio es un error, corrígelo y sube el arreglo.
+
+¿Has marcado la casilla que no era? Desmárcala o marca otra. Si era una baseline nueva, el bot recupera la anterior con otro commit; el comentario enumera las que se han aceptado en la pull request, aunque sus tests ya pasen.
+
+Solo puede decidir quien tenga permiso de escritura. Para que la revisión sea obligatoria, añade `eyeshine/review` a las comprobaciones requeridas de tu rama.
+
+:::note[Sobre estas imágenes]
+Los comentarios los ha escrito eyeshine y los ha dibujado GitHub; el marco que los rodea es nuestro.
+:::
+
+## El modelo en GitHub
+
+GitHub no puede llegar a un modelo que funciona en tu portátil. Usa uno en la nube, con su clave en un [secreto](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), o [reproduce respuestas grabadas](../../reference/configuration/). Sin modelo, las regiones de IA que cambien fallarán, porque nadie las puede juzgar.
+
+GitHub Copilot también sirve aquí, incluso con su plan gratuito:
+
+1. Crea un [token de tu cuenta personal](https://github.com/settings/personal-access-tokens/new?name=eyeshine&description=Copilot+for+visual+tests&expires_in=90&user_copilot_requests=read). Solo necesita el permiso **Copilot Requests**.
+2. Guárdalo en el repositorio como secreto, con el nombre `COPILOT_GITHUB_TOKEN`.
+3. Añádelo al paso que ejecuta los tests:
+
+```yaml
+env:
+  COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+```
+
+El plan gratuito tiene un límite mensual y es Copilot quien elige el modelo, así que las respuestas pueden variar un poco de una ejecución a otra. Si quieres siempre el mismo resultado, [graba las respuestas](../../reference/configuration/).
+
+Si tu proyecto recibe pull requests desde forks, lee antes [cómo funcionan](../../reference/github/): GitHub les da menos permisos.
+
+## Ya eres un tigre
+
+<Tiger>Una baseline, regiones, una regla escrita con tus palabras y una revisión con nombre y apellidos. Nada se mueve en tu interfaz sin que lo veas.</Tiger>
+
+A partir de aquí:
+
+- [Todas las opciones](../../reference/configuration/)
+- [La seguridad de las revisiones en pull requests](../../reference/github/#modelo-de-seguridad)
+- [Mide un modelo con tus propias capturas](../../reference/ai-eval/)
+- [Preguntas y problemas](https://github.com/eyeshine-dev/eyeshine/issues)

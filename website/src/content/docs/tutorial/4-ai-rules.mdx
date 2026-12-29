@@ -1,0 +1,125 @@
+---
+title: Rules in plain words
+description: Let content change within a rule that a vision model checks.
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+The café announces an offer that changes every day. If you ignore that line, nobody will notice when it says something it should not. You want it to change, but only for another offer.
+
+:::caution[This step sends pictures to a model]
+eyeshine sends crops of the screenshots that changed to the model you configure. With a local model, they never leave your machine. Read [what leaves your machine](../../privacy/) before you use it with real data.
+:::
+
+## Choose a model
+
+Any vision model works if it has an OpenAI-compatible API, or if it comes from Anthropic, Gemini or GitHub Copilot. If you do not have one, the quickest is the free plan of GitHub Copilot: go to its tab below. To keep everything on your machine, use [Ollama](https://ollama.com): download a model with `ollama pull qwen3-vl:8b` and save this:
+
+<Show file="ai" />
+
+For a hosted model, change the provider. `apiKeyEnv` is the **name** of the environment variable with your key, never the key:
+
+<Tabs>
+<TabItem label="GitHub Copilot">
+
+```sh
+npm install --save-dev @microsoft/copilot-sdk
+```
+
+```ts
+provider: {
+  type: "github-copilot",
+  model: "auto",
+},
+```
+
+It needs no key: it uses your session of the `copilot` or `gh` command. The free plan is enough. With `auto`, Copilot chooses a model that sees images; with a paid plan you can also name one. The package takes about 250 MB.
+
+In the individual plans, free or not, GitHub may train its models with these pictures, unless you [turn it off](https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies).
+
+</TabItem>
+<TabItem label="OpenAI">
+
+```ts
+provider: {
+  type: "openai-compatible",
+  baseURL: "https://api.openai.com/v1",
+  model: "<a vision model>",
+  apiKeyEnv: "OPENAI_API_KEY",
+},
+```
+
+</TabItem>
+<TabItem label="Anthropic">
+
+```ts
+provider: {
+  type: "anthropic",
+  model: "<a vision model>",
+  apiKeyEnv: "ANTHROPIC_API_KEY",
+},
+```
+
+</TabItem>
+<TabItem label="Gemini">
+
+```ts
+provider: {
+  type: "gemini",
+  model: "<a vision model>",
+  apiKeyEnv: "GEMINI_API_KEY",
+},
+```
+
+</TabItem>
+</Tabs>
+
+A local model can take a while to answer the first time, so give the tests more time:
+
+<Show edit="timeout" />
+
+:::tip[No model at hand?]
+Read on: the results below are real. A local vision model gave these answers when we recorded the tutorial; yours will use other words.
+:::
+
+## Write the rule
+
+Add the offer to the page:
+
+<Show edit="offer" />
+
+And say in the test what may change:
+
+<Show edit="region" />
+
+Accept the new baseline:
+
+<Show command="updateAll" />
+
+## Another offer passes
+
+<Show edit="otherOffer" />
+
+Run the test. It passes: the model read both texts and found that each one is an offer.
+
+## A closing notice does not
+
+<Show edit="closed" />
+
+<Show output="4-rejected" />
+
+The model says no and the test fails. Your rule always wins: nothing can rescue a check that breaks it.
+
+<Shot name="ui-rejected" alt="Rejected check in the review UI, with the model's explanation" />
+
+## Try a rule before you save it
+
+Finding the right words takes a few attempts. In **Edit regions**, draw an *AI rule*, write it and press **Try this rule**. The model answers there and then, about the same pictures that the next run would send.
+
+<Shot name="ui-try" alt="Region editor: an AI rule over the offer and the model's answer, rejected" />
+
+Before you go on, put the offer back:
+
+<Show edit="reopen" />

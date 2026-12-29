@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "key": "517119ea3552fe303a13be19",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 15691 pixels differ (1.34%, allowed 0.00%) in 3 area(s).\nThe images show the 3 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ai \"clock\"\n- ai \"promotion\"\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "af54a7b39c581d162b64b6f728b3b44421c7447c9e6cee566a3a008e3e3d2dff",
+      "19367389d3e180d8dae11ea80ef8e0e44eee4bba4f00139a29e72c191e3306e4",
+      "5a419cfc7fb79e656c8f0b8359a85be9bad726f170d7782dce1c28842287a864",
+      "6f793240d87fa2fc9981d00f3008f63cc6aa31aaf583832240a756b2ef8b0ad4",
+      "0c92c49f518b62c96335a4e2fcd3c010a136c514cecd3754e464ab2863430e5e",
+      "230614f52f98f5cac45e010e40fae5699d26464c54f432248740fef57e04290a",
+      "c49359b81e7aff259b36d45ff5c5d08fced2e46ec085e17a963f81598edcfc9b",
+      "3ce66af7ba4bc1f26465cbfd458ec480c22be6dd00034235eff092de2f30567c",
+      "dfbbd838b467c5d59cf73810b8319a6391b96d00e46eaa69fde52dbe5258e301",
+      "dd31571f1faf630d6ae7f04ea48acc6b9b4f6c7de7b62b82bbe1ab27a0540677"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"missing-element\",\n  \"confidence\": 0.97,\n  \"explanation\": \"The orange cat avatar for 'Milo' is replaced by a gray placeholder square in the actual screenshot, so the image is missing; this also shifts the 'Milo' name and description text downward. No region rule covers this avatar area.\"\n}",
+    "usage": {
+      "inputTokens": 1579,
+      "outputTokens": 274
+    }
+  },
+  "recordedAt": "2026-12-14T13:16:49.410Z"
+}

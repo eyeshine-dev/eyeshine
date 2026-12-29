@@ -1,0 +1,44 @@
+---
+title: Catch a change
+description: Change a price, see what eyeshine reports and accept or fix it.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+Somebody changes a price:
+
+<Show edit="price" />
+
+<Show command="test" output="2-failed" />
+
+Sixty pixels in the whole page, and the test fails. Your number may be different, because each system draws text in its own way.
+
+## See what changed
+
+Open the review UI:
+
+<Show command="ui" />
+
+<Shot name="ui-failed" alt="Review UI with the baseline, the capture and the difference side by side" />
+
+The buttons, or the keys `1` to `4`, change the view. In **Diff**, only the changed digit stands out:
+
+<Shot name="ui-diff" alt="Diff view: the page is faded and the changed digit is highlighted" />
+
+If you prefer a file that you can send to somebody, `npx eyeshine report --single-file report.html` writes the same results as one HTML page, with its images inside. Here is [a real one](../../sample-report/).
+
+<Shot name="report" alt="Report: the index with a search box on the left, and the checks that need attention first" />
+
+With many tests, use the index to go to each one, or press `/` to search by the title of the test.
+
+## Bug or decision?
+
+eyeshine cannot know if the new price is a mistake. You can:
+
+- **Fix it.** Undo the edit, and the test passes again.
+- **Accept it.** The capture becomes the new baseline, with **Approve and make it the new baseline** in the review UI, or from the terminal:
+
+<Show command="update" output="2-update" />
+
+Accept it: the next pages use the new price. eyeshine signs each decision with your `git config user.name`; add `--by <name>` if you have not set one.

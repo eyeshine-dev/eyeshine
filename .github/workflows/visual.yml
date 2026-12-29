@@ -1,0 +1,75 @@
+name: Visual
+
+# eyeshine on its own pull requests: runs the demo's suite and reports with this repository's action (comment, images and
+# eyeshine/review status). It is a demonstration and a check of the whole chain; the matrix is what covers the regressions.
+#
+# Who judges the changes: GitHub Copilot when the secret COPILOT_GITHUB_TOKEN exists (a fine-grained token of a personal
+# account with the "Copilot Requests" permission; the free plan works, about three questions per run), else the recorded
+# answers. Pull requests from forks do not get secrets, so they always use the recorded ones.
+
+on:
+  pull_request:
+    paths:
+      - "packages/eyeshine/**"
+      - "apps/demo/**"
+      - "action.yml"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/visual.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # images of the comment, in the branch eyeshine-images
+  pull-requests: write
+  issues: write
+  statuses: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DEMO_AI: ${{ secrets.COPILOT_GITHUB_TOKEN != '' && 'copilot' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter eyeshine build
+      # Without --with-deps: the machine has what Chromium needs, and the rest are fonts that the demo does not use.
+      - run: pnpm --filter @eyeshine/demo exec playwright install chromium
+      # The repository only installs the types of the Copilot SDK (pnpm-workspace.yaml): this is the program it runs.
+      - name: Install the Copilot runtime
+        if: env.DEMO_AI == 'copilot'
+        run: |
+          version=$(node -p "require('./packages/eyeshine/node_modules/@microsoft/copilot-sdk/package.json').version")
+          npm install --prefix "$RUNNER_TEMP/copilot" --ignore-scripts --no-audit --no-fund "@microsoft/copilot-sdk-linux-x64@$version"
+          echo "COPILOT_CLI_PATH=$RUNNER_TEMP/copilot/node_modules/@microsoft/copilot-sdk-linux-x64/prebuilds/linux-x64/copilot-runtime" >> "$GITHUB_ENV"
+      # What people already decided in the pull request holds: Copilot is not asked again about the same differences.
+      - uses: ./
+        with:
+          command: decisions
+          working-directory: apps/demo
+      - run: pnpm --filter @eyeshine/demo exec playwright test
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+      # The whole run, for `eyeshine ui --from <artifact.zip>`. The action uploads the report that the comment links.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: eyeshine-runs
+          path: apps/demo/.eyeshine/runs
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - if: ${{ !cancelled() }}
+        uses: ./
+        with:
+          working-directory: apps/demo

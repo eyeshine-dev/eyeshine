@@ -1,0 +1,125 @@
+---
+title: Leave moving parts out
+description: Ignore what changes on every run, and find out when a rule does nothing.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+Some things change every time. Add a clock to the page:
+
+<Show edit="clock" />
+
+The page has a new line, so accept new baselines while you run the test:
+
+<Show command="updateAll" />
+
+Now run it as usual, and it fails, because a few seconds have passed:
+
+<Show command="test" output="3-failed" />
+
+## Ignore it
+
+Tell the test to leave the clock out. Copy this with its typo:
+
+<Show edit="ignoreTypo" />
+
+<Show output="3-typo" />
+
+The test still fails, and the line with `⚠` says why: `#clok` matches nothing, so the rule protects nothing. Without that warning, a misspelt rule would go unnoticed until the day you needed it. Correct it, and the test passes:
+
+<Show edit="ignore" />
+
+## Draw it instead
+
+You can also draw regions on the capture. In the review UI, open the check and choose **Edit regions**. The changed areas are outlined, and turn green once a region covers them. **Save** writes a small JSON file next to your baselines.
+
+<Shot name="ui-regions" alt="Region editor with an ignore region drawn over the clock" />
+
+## Once for every page
+
+A clock is often on every page. Instead of repeating the rule in each test, you can write it once in `eyeshine.config.ts`, at the root of the project:
+
+```ts title="eyeshine.config.ts"
+import { defineConfig } from "eyeshine";
+
+export default defineConfig({
+  ignore: ["#clock"],
+});
+```
+
+It applies to every check that has the element. `regions` works in the same way, and a rule of a test for the same element replaces the one of the project. This tutorial has a single test, so you do not need the file yet.
+
+## Keep checking the clock
+
+:::caution[Check in another way what you ignore]
+The visual comparison no longer looks at the clock: if it showed `99:99:99`, the test would still pass. Whatever you leave out still needs a test, with an ordinary assertion.
+:::
+
+Here it is enough to check that the clock is there and shows a time:
+
+<Show edit="clockCheck" />
+
+Do the same for every area that you ignore.
+
+## More than ignoring
+
+| Region         | The area…                                                    |
+| -------------- | ------------------------------------------------------------ |
+| `ignore`       | never counts                                                 |
+| `tolerance`    | may differ a little, up to the limit you set                 |
+| `displacement` | may move, up to the limit you set, but must look the same    |
+| `ai`           | may change within a rule that you write: that is next        |
+
+### Set the limits
+
+These regions go in `regions`, in the options of the test, next to `ignore`. For example, a clock whose time may change and a chat button that may move:
+
+```ts
+regions: [
+  {
+    type: "tolerance",
+    selector: "#clock",
+    maxDiffRatio: 0.3,
+  },
+  {
+    type: "displacement",
+    selector: ".chat-button",
+    maxShift: 20,
+  },
+],
+```
+
+| Option         | What it means | Default |
+| -------------- | ------------- | ------- |
+| `maxDiffRatio` | How much of the region's pixels may be different, from `0` (none) to `1` (all). `0.3` is 30% | None in `tolerance`: it is required. `0` in `displacement` |
+| `maxShift`     | How many pixels the element may move, in any direction: a whole number from `1` to `500`. Its shadow moves with it | None: it is required |
+| `padding`      | How many more pixels the region takes around the element, from `0` to `200`. It works in every region and is rarely needed | `0` |
+
+If a required one is missing, the check ends with an error that names it.
+
+For the button, `maxShift` is enough: eyeshine finds where it was, checks that it is the same and covers both places. If it floats over text or pictures, what shows through its shadow and corners changes too; allow it with a small `maxDiffRatio`, such as `0.05`.
+
+If you draw the region, these options are in the panel of the editor: **Maximum shift** (`maxShift`), **Allowed difference** (`maxDiffRatio`) and, under **More options**, **Padding**. A new `tolerance` region starts with `0.01`, and a `displacement` one with `10` pixels. A dashed box shows how far it may move.
+
+### Find the number
+
+Start with `maxDiffRatio: 0`. When the test fails, the message says how much the region changed, and you can allow a little more:
+
+```txt
+tolerance region "#clock" differs by 15.82%
+```
+
+### The limit of the whole page
+
+The page has its own `maxDiffRatio`, and it is `0` by default: one different pixel outside the regions makes the test fail. You can change it in the options of a test, or for all of them in `eyeshine.config.ts`:
+
+```ts title="eyeshine.config.ts"
+export default defineConfig({
+  comparison: { maxDiffRatio: 0.001 },
+});
+```
+
+Regions are a better choice. With that margin, which looks small, the wrong price of the previous page would have passed.
+
+The [reference](../../reference/configuration/) has all their options.

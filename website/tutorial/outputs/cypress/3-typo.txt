@@ -1,0 +1,4 @@
+eyeshine: 1 check — 1 failed
+  ✗ menu--price-list--page: Screenshot "menu--price-list--page" does not match: 169 pixels differ (0.03%, allowed 0.00%) in 1 area(s)
+  ⚠ menu--price-list--page: Selector "#clok" (ignore region) matches no element: the rule was not applied
+Run: ~/cat-cafe/.eyeshine/runs/20261229-111406-033c

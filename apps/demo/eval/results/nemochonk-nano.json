@@ -1,0 +1,536 @@
+{
+  "dataset": "eval/dataset.json",
+  "minConfidence": 0.7,
+  "runs": 3,
+  "metrics": [
+    {
+      "model": "openai-compatible/nemochonk-nano",
+      "total": 57,
+      "answered": 57,
+      "errors": 0,
+      "truePasses": 12,
+      "falseRejects": 0,
+      "trueRejects": 45,
+      "falseRescues": 0,
+      "differentAnswered": 45,
+      "accuracy": 1,
+      "falseRescueRate": 0,
+      "meanLatencyMs": 1941
+    }
+  ],
+  "outcomes": [
+    {
+      "caseId": "normal/book-form/date",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.99
+      },
+      "latencyMs": 2467
+    },
+    {
+      "caseId": "normal/book-form/date",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.99
+      },
+      "latencyMs": 753
+    },
+    {
+      "caseId": "normal/book-form/date",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.99
+      },
+      "latencyMs": 702
+    },
+    {
+      "caseId": "normal/home-page/clock",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.98
+      },
+      "latencyMs": 3491
+    },
+    {
+      "caseId": "normal/home-page/clock",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.98
+      },
+      "latencyMs": 1923
+    },
+    {
+      "caseId": "normal/home-page/clock",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.98
+      },
+      "latencyMs": 1857
+    },
+    {
+      "caseId": "normal/home-page/promotion",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.99
+      },
+      "latencyMs": 1119
+    },
+    {
+      "caseId": "normal/home-page/promotion",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.99
+      },
+      "latencyMs": 2377
+    },
+    {
+      "caseId": "normal/home-page/promotion",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.99
+      },
+      "latencyMs": 1756
+    },
+    {
+      "caseId": "layout-shift/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 2546
+    },
+    {
+      "caseId": "layout-shift/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 1267
+    },
+    {
+      "caseId": "layout-shift/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 1193
+    },
+    {
+      "caseId": "fab-far/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 3237
+    },
+    {
+      "caseId": "fab-far/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 2598
+    },
+    {
+      "caseId": "fab-far/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 2681
+    },
+    {
+      "caseId": "fab-far/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 2706
+    },
+    {
+      "caseId": "fab-far/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 1240
+    },
+    {
+      "caseId": "fab-far/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 1200
+    },
+    {
+      "caseId": "color-change/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 1948
+    },
+    {
+      "caseId": "color-change/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 1745
+    },
+    {
+      "caseId": "color-change/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 1636
+    },
+    {
+      "caseId": "font-size/book-form/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.96
+      },
+      "latencyMs": 2331
+    },
+    {
+      "caseId": "font-size/book-form/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.96
+      },
+      "latencyMs": 1131
+    },
+    {
+      "caseId": "font-size/book-form/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.96
+      },
+      "latencyMs": 1161
+    },
+    {
+      "caseId": "font-size/book-confirmation/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 2130
+    },
+    {
+      "caseId": "font-size/book-confirmation/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 1134
+    },
+    {
+      "caseId": "font-size/book-confirmation/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 1162
+    },
+    {
+      "caseId": "font-size/home-milo/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 2732
+    },
+    {
+      "caseId": "font-size/home-milo/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 1145
+    },
+    {
+      "caseId": "font-size/home-milo/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.72
+      },
+      "latencyMs": 1153
+    },
+    {
+      "caseId": "font-size/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.96
+      },
+      "latencyMs": 2486
+    },
+    {
+      "caseId": "font-size/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.9
+      },
+      "latencyMs": 1193
+    },
+    {
+      "caseId": "font-size/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.96
+      },
+      "latencyMs": 1280
+    },
+    {
+      "caseId": "font-size/menu-header/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.9
+      },
+      "latencyMs": 3048
+    },
+    {
+      "caseId": "font-size/menu-header/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 1235
+    },
+    {
+      "caseId": "font-size/menu-header/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.9
+      },
+      "latencyMs": 1244
+    },
+    {
+      "caseId": "font-size/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 4482
+    },
+    {
+      "caseId": "font-size/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 1273
+    },
+    {
+      "caseId": "font-size/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 1252
+    },
+    {
+      "caseId": "missing-item/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 3524
+    },
+    {
+      "caseId": "missing-item/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 1173
+    },
+    {
+      "caseId": "missing-item/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 1120
+    },
+    {
+      "caseId": "promo-wrong/home-page/promotion",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 2882
+    },
+    {
+      "caseId": "promo-wrong/home-page/promotion",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 1556
+    },
+    {
+      "caseId": "promo-wrong/home-page/promotion",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 2004
+    },
+    {
+      "caseId": "price-change/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 2271
+    },
+    {
+      "caseId": "price-change/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 1056
+    },
+    {
+      "caseId": "price-change/menu-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 1061
+    },
+    {
+      "caseId": "broken-image/home-milo/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 3329
+    },
+    {
+      "caseId": "broken-image/home-milo/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 808
+    },
+    {
+      "caseId": "broken-image/home-milo/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 973
+    },
+    {
+      "caseId": "broken-image/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 2863
+    },
+    {
+      "caseId": "broken-image/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 2790
+    },
+    {
+      "caseId": "broken-image/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 2729
+    },
+    {
+      "caseId": "render-noise/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.93
+      },
+      "latencyMs": 3490
+    },
+    {
+      "caseId": "render-noise/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.93
+      },
+      "latencyMs": 2476
+    },
+    {
+      "caseId": "render-noise/home-page/rescue",
+      "model": "openai-compatible/nemochonk-nano",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.93
+      },
+      "latencyMs": 2506
+    }
+  ]
+}

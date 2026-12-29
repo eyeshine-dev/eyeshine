@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.eyeshine/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+test-results/
+playwright-report/
+apps/demo/cypress/screenshots/
+apps/demo/cypress/videos/
+apps/demo/e2e/playwright/.features-gen/
+apps/demo/bench.json

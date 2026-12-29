@@ -1,0 +1,67 @@
+---
+// Two eyes of different colours: one saw the baseline, the other sees the new capture. In the dark theme the pupils
+// open and shine; in the light theme they close to a slit, as a cat's do.
+const eye = "M4 60 C 34 14, 96 2, 146 30 C 170 44, 184 58, 190 70 C 158 104, 98 118, 52 98 C 28 88, 12 74, 4 60 Z";
+---
+
+<svg class="eyes" viewBox="0 0 760 132" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="eye-shape"><path d={eye} /></clipPath>
+    <radialGradient id="shine-before"><stop offset="0" stop-color="#fffbe6" /><stop offset=".45" stop-color="#ffcf5a" /><stop offset="1" stop-color="#e99a1f" /></radialGradient>
+    <radialGradient id="shine-after"><stop offset="0" stop-color="#f1fffb" /><stop offset=".45" stop-color="#58dcc4" /><stop offset="1" stop-color="#1b9c8a" /></radialGradient>
+  </defs>
+  {
+    ["before", "after"].map((side) => (
+      <g transform={side === "before" ? "translate(16 6)" : "translate(744 6) scale(-1 1)"}>
+        <g class="lid">
+          <path class={`iris iris-${side}`} d={eye} />
+          <g clip-path="url(#eye-shape)">
+            <g class="pupil" data-mirror={side === "after" ? "" : undefined}>
+              <ellipse class="hole" cx="100" cy="58" rx="42" ry="50" />
+              <ellipse class="shine" cx="100" cy="58" rx="34" ry="42" fill={`url(#shine-${side})`} />
+            </g>
+          </g>
+        </g>
+      </g>
+    ))
+  }
+</svg>
+
+<script>
+  const eyes = document.querySelector<SVGElement>(".eyes");
+  if (eyes && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const pupils = eyes.querySelectorAll<SVGElement>(".pupil");
+    addEventListener(
+      "pointermove",
+      (event) => {
+        const box = eyes.getBoundingClientRect();
+        const reach = (value: number, max: number) => Math.max(-1, Math.min(1, value / max));
+        const x = reach(event.clientX - box.left - box.width / 2, innerWidth / 2) * 26;
+        const y = reach(event.clientY - box.top - box.height / 2, innerHeight / 2) * 12;
+        for (const pupil of pupils) {
+          pupil.style.setProperty("--look-x", `${"mirror" in pupil.dataset ? -x : x}px`);
+          pupil.style.setProperty("--look-y", `${y}px`);
+        }
+      },
+      { passive: true },
+    );
+  }
+</script>
+
+<style>
+  .eyes { display: block; width: 100%; max-height: 13.5rem; height: auto; overflow: visible; }
+  .iris { fill: #17333a; }
+  .hole { fill: #06100f; }
+  .pupil { transform: translate(var(--look-x, 0), var(--look-y, 0)); transition: transform 0.18s ease-out; }
+  .hole, .shine { transform-box: fill-box; transform-origin: center; transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .shine { filter: drop-shadow(0 0 12px var(--shine)) drop-shadow(0 0 34px var(--shine)); }
+  g:first-of-type > .lid { --shine: #ffcf5a88; }
+  g:last-of-type > .lid { --shine: #58dcc488; }
+  .lid { transform-box: fill-box; transform-origin: center; animation: blink 7s infinite; }
+  :global([data-theme="light"]) .iris-before { fill: #f2b632; }
+  :global([data-theme="light"]) .iris-after { fill: #2fb8a3; }
+  :global([data-theme="light"]) .hole { fill: #2a1d15; transform: scaleX(0.2); }
+  :global([data-theme="light"]) .shine { transform: scale(0); }
+  @keyframes blink { 0%, 95.5%, 100% { transform: none; } 97.5% { transform: scaleY(0.04); } }
+  @media (prefers-reduced-motion: reduce) { .lid { animation: none; } .pupil, .hole, .shine { transition: none; } }
+</style>

@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Playwright: Demo (Chromium)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/apps/demo/node_modules/@playwright/test/cli.js",
+      "args": ["test", "--project=chromium", "--workers=1", "--timeout=0"],
+      "cwd": "${workspaceFolder}/apps/demo",
+      "console": "integratedTerminal",
+      "sourceMaps": true,
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}

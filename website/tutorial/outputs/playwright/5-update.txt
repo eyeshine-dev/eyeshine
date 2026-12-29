@@ -1,0 +1,2 @@
+update: menu--price-list--page → eyeshine/baselines/chromium-1280x720@1x-linux/menu--price-list--page.png
+Pending reviews: 0

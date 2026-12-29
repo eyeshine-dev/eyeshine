@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "key": "e5256b8394839952ea7ac235",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 1494 pixels differ (0.15%, allowed 0.00%) in 5 area(s).\nThe images show the 4 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ignore `[data-testid=clock]`\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "7fbb98e5d3159a4117e18a7536fe6e8534480a57a017e7f95fa8cf4b01d94e8c",
+      "fa7247832b48dad6c2103ed8a8d9fcc62d6c80cb26e7e3bff440b054c67b9a0d",
+      "691bd316601c64be23264da2844bf3beb7e6aad194363c00678193b3a6fd0f3e",
+      "1f05b8d651d980794476799ec777a62c379cfbe84182f3a7e2df9deb0ba90ba4",
+      "a53e077aef2efdb22e4925d6a927b01dc2e48f1a6e2e131f4f85270a67be98e2",
+      "8d9df8ec756fe4dbec96def5e1b0983f9b422a8e39a0ad99768a1afcde8844db",
+      "918f41fce637cef31edd9474ac8b40ea7aeb3c6911549be04f4753e4a107a132",
+      "4cac486dff9558f9b861324a5620fecec2e90bc628b00194c9733531aeb9514e",
+      "a2cd11715382c0c054b29f42a92570444954de585a1318fea52ad7530b3943d0",
+      "9f206d9bcfc50be149c153586f9e8fc4897e8f084b9f0177bec239ed42dbf0c0",
+      "f2ce539f01b363f92f60ae0445d8d799d4ace32233aa814be5dd0cc76f969bbd",
+      "39c6bef1220f8b661fd11a2ae0fadd1c4a2ee93fda46c663fd41b0a773b7c75c",
+      "cbf19d453173dcefb7fbf187bef493c3cd3081f67c071d1a93a8021a3dd4ea74"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"missing-element\",\n  \"confidence\": 0.99,\n  \"explanation\": \"The 'Brownie' row is missing from the Cakes section in the actual screenshot, causing all subsequent rows to shift up and leaving a blank area where the price was.\"\n}",
+    "usage": {
+      "inputTokens": 1823,
+      "outputTokens": 374
+    }
+  },
+  "recordedAt": "2026-12-14T12:36:42.282Z"
+}

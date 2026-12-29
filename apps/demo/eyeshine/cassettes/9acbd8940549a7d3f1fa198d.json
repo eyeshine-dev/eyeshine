@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "key": "9acbd8940549a7d3f1fa198d",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "Judge the region \"promotion\". The images show this region with a little context around it.\nRule written by the test author for this region:\n\"\"\"\nA promotional message of the café (a discount or a deal). Any promotion is fine. Anything that is not a promotion, such as a closure notice, is not.\n\"\"\"\nequivalent = true when every difference inside the region is allowed by the rule.\nequivalent = false when any difference breaks the rule or is not covered by it."
+    ],
+    "images": [
+      "c53a0efc6931686205600819cd7e9b99e9c0b45429ea3dea64031d33bb823b52",
+      "a817661b670069905e4303e0acbc3740cccd1f9ce867c9353b0176353a4a7541",
+      "e4945de73a05e74f93d858f05eaad87c891a0f973ae4734f3900f034918ad579"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"content-change\",\n  \"confidence\": 0.99,\n  \"explanation\": \"The baseline shows a promotion ('Today: 10% off all cakes') but the actual shows a closure notice ('Closed today for maintenance'), which the rule explicitly disallows.\"\n}",
+    "usage": {
+      "inputTokens": 612,
+      "outputTokens": 154
+    }
+  },
+  "recordedAt": "2026-12-14T12:36:44.795Z"
+}

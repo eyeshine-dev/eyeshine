@@ -1,0 +1,536 @@
+{
+  "dataset": "eval/dataset.json",
+  "minConfidence": 0.7,
+  "runs": 3,
+  "metrics": [
+    {
+      "model": "openai-compatible/qwen4-35b",
+      "total": 57,
+      "answered": 57,
+      "errors": 0,
+      "truePasses": 12,
+      "falseRejects": 0,
+      "trueRejects": 45,
+      "falseRescues": 0,
+      "differentAnswered": 45,
+      "accuracy": 1,
+      "falseRescueRate": 0,
+      "meanLatencyMs": 896
+    }
+  ],
+  "outcomes": [
+    {
+      "caseId": "normal/book-form/date",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.95
+      },
+      "latencyMs": 885
+    },
+    {
+      "caseId": "normal/book-form/date",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.95
+      },
+      "latencyMs": 795
+    },
+    {
+      "caseId": "normal/book-form/date",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.95
+      },
+      "latencyMs": 780
+    },
+    {
+      "caseId": "normal/home-page/clock",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.97
+      },
+      "latencyMs": 1091
+    },
+    {
+      "caseId": "normal/home-page/clock",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.97
+      },
+      "latencyMs": 1146
+    },
+    {
+      "caseId": "normal/home-page/clock",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.97
+      },
+      "latencyMs": 977
+    },
+    {
+      "caseId": "normal/home-page/promotion",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.95
+      },
+      "latencyMs": 841
+    },
+    {
+      "caseId": "normal/home-page/promotion",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.95
+      },
+      "latencyMs": 824
+    },
+    {
+      "caseId": "normal/home-page/promotion",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.97
+      },
+      "latencyMs": 1404
+    },
+    {
+      "caseId": "layout-shift/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 1107
+    },
+    {
+      "caseId": "layout-shift/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.92
+      },
+      "latencyMs": 1041
+    },
+    {
+      "caseId": "layout-shift/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 1077
+    },
+    {
+      "caseId": "fab-far/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.97
+      },
+      "latencyMs": 1103
+    },
+    {
+      "caseId": "fab-far/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.95
+      },
+      "latencyMs": 533
+    },
+    {
+      "caseId": "fab-far/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.95
+      },
+      "latencyMs": 532
+    },
+    {
+      "caseId": "fab-far/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 1181
+    },
+    {
+      "caseId": "fab-far/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.9
+      },
+      "latencyMs": 867
+    },
+    {
+      "caseId": "fab-far/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.9
+      },
+      "latencyMs": 823
+    },
+    {
+      "caseId": "color-change/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.97
+      },
+      "latencyMs": 705
+    },
+    {
+      "caseId": "color-change/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 403
+    },
+    {
+      "caseId": "color-change/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 369
+    },
+    {
+      "caseId": "font-size/book-form/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 1054
+    },
+    {
+      "caseId": "font-size/book-form/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 981
+    },
+    {
+      "caseId": "font-size/book-form/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 988
+    },
+    {
+      "caseId": "font-size/book-confirmation/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.7
+      },
+      "latencyMs": 1006
+    },
+    {
+      "caseId": "font-size/book-confirmation/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.72
+      },
+      "latencyMs": 1031
+    },
+    {
+      "caseId": "font-size/book-confirmation/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.7
+      },
+      "latencyMs": 1065
+    },
+    {
+      "caseId": "font-size/home-milo/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 1019
+    },
+    {
+      "caseId": "font-size/home-milo/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 1131
+    },
+    {
+      "caseId": "font-size/home-milo/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 970
+    },
+    {
+      "caseId": "font-size/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.92
+      },
+      "latencyMs": 1151
+    },
+    {
+      "caseId": "font-size/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.95
+      },
+      "latencyMs": 908
+    },
+    {
+      "caseId": "font-size/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 1062
+    },
+    {
+      "caseId": "font-size/menu-header/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.9
+      },
+      "latencyMs": 1081
+    },
+    {
+      "caseId": "font-size/menu-header/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 812
+    },
+    {
+      "caseId": "font-size/menu-header/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.9
+      },
+      "latencyMs": 799
+    },
+    {
+      "caseId": "font-size/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 1236
+    },
+    {
+      "caseId": "font-size/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.85
+      },
+      "latencyMs": 847
+    },
+    {
+      "caseId": "font-size/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.82
+      },
+      "latencyMs": 811
+    },
+    {
+      "caseId": "missing-item/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 1194
+    },
+    {
+      "caseId": "missing-item/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.97
+      },
+      "latencyMs": 790
+    },
+    {
+      "caseId": "missing-item/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.97
+      },
+      "latencyMs": 836
+    },
+    {
+      "caseId": "promo-wrong/home-page/promotion",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 1185
+    },
+    {
+      "caseId": "promo-wrong/home-page/promotion",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 976
+    },
+    {
+      "caseId": "promo-wrong/home-page/promotion",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 630
+    },
+    {
+      "caseId": "price-change/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 653
+    },
+    {
+      "caseId": "price-change/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.98
+      },
+      "latencyMs": 693
+    },
+    {
+      "caseId": "price-change/menu-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.99
+      },
+      "latencyMs": 761
+    },
+    {
+      "caseId": "broken-image/home-milo/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.97
+      },
+      "latencyMs": 666
+    },
+    {
+      "caseId": "broken-image/home-milo/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.97
+      },
+      "latencyMs": 364
+    },
+    {
+      "caseId": "broken-image/home-milo/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.97
+      },
+      "latencyMs": 333
+    },
+    {
+      "caseId": "broken-image/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.97
+      },
+      "latencyMs": 1196
+    },
+    {
+      "caseId": "broken-image/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.96
+      },
+      "latencyMs": 771
+    },
+    {
+      "caseId": "broken-image/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": false,
+        "confidence": 0.97
+      },
+      "latencyMs": 431
+    },
+    {
+      "caseId": "render-noise/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.92
+      },
+      "latencyMs": 1180
+    },
+    {
+      "caseId": "render-noise/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.85
+      },
+      "latencyMs": 1041
+    },
+    {
+      "caseId": "render-noise/home-page/rescue",
+      "model": "openai-compatible/qwen4-35b",
+      "answer": {
+        "equivalent": true,
+        "confidence": 0.92
+      },
+      "latencyMs": 910
+    }
+  ]
+}

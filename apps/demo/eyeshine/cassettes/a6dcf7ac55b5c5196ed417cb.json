@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "key": "a6dcf7ac55b5c5196ed417cb",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "Judge the region \"date\". The images show this region with a little context around it.\nRule written by the test author for this region:\n\"\"\"\nThe booking date field, pre-filled with today's date. Any valid date is fine; the field must keep its style.\n\"\"\"\nequivalent = true when every difference inside the region is allowed by the rule.\nequivalent = false when any difference breaks the rule or is not covered by it."
+    ],
+    "images": [
+      "3691c723ca6d26ea40051ac4b93be3da7b17794a500fca1694ec707ce814a437",
+      "a7cf06b9ac7c4dfd6f2ba1df58af6554ac9cee2e7534e43a17d6e916da5817a7",
+      "a405d8a75ba96276b960a7baa46adcc5674c52b07886b973839259ae407638b8"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": true,\n  \"category\": \"dynamic-content\",\n  \"confidence\": 0.95,\n  \"explanation\": \"The date value changed from 12/14/2026 to 12/15/2026, which the rule permits since any valid date is acceptable. The field's style, border, calendar icon, and font remain unchanged.\"\n}",
+    "usage": {
+      "inputTokens": 651,
+      "outputTokens": 236
+    }
+  },
+  "recordedAt": "2026-12-14T12:36:19.241Z"
+}

@@ -1,0 +1,92 @@
+---
+title: Review in pull requests
+description: Run the tests on GitHub Actions and approve changes from the pull request.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+import Tiger from "@components/Tiger.astro";
+
+On your machine you have the review UI. In a team, the natural place is the pull request.
+
+## Two workflows
+
+The first one runs the tests and publishes the results:
+
+<Show workflow="visual" />
+
+The second one listens to the comments and boxes of the pull request. It never runs the code of the pull request:
+
+<Show workflow="review" />
+
+Commit both, with your tests and your baselines, and open a pull request.
+
+## The first run
+
+If you made your baselines on a Mac or on Windows, the first run fails: there is none for Linux yet.
+
+<Show output="6-first-run" />
+
+You do not need a Linux machine. Look at the capture in the comment and tick **Approve and make it the new baseline**:
+
+<Shot name="pr-first-run" alt="Pull-request comment: no baseline for Linux, the capture and the box to make it the baseline" />
+
+The bot commits it to your branch and starts the visual tests again:
+
+<Shot name="pr-accepted" alt="The box is ticked and the bot answers with the commit of the new baseline" />
+
+The results come in a new comment, which says what changed since the previous one. The earlier comments stay as a record, without boxes.
+
+Your other workflows wait: GitHub does not start them for a commit made by a bot. Press **Approve workflows to run** at the end of the pull request.
+
+## Every other run
+
+When a check needs a person, the comment has the explanation, the three pictures and the boxes. The `eyeshine/review` status stays red until somebody decides:
+
+<Shot name="pr-pending" alt="Comment with a rescued check awaiting review and the red eyeshine/review status" />
+
+The boxes are the three choices of the previous page. If you tick **Approve only this time**, the bot writes down who decided, and the status turns green:
+
+<Shot name="pr-approved" alt="Approve only this time is ticked, the bot confirms it and the eyeshine/review status is green" />
+
+Later runs respect it: while the differences are the same, the model is not asked again. The baseline does not change, so if the difference is still there, the next pull request asks again. When the change stays, tick **Approve and make it the new baseline** instead: the bot commits it to your branch, like in the first run.
+
+A check that fails only offers the new baseline. If the change is a mistake, fix it and push.
+
+Did you tick the wrong box? Untick it, or tick another one. If it was a new baseline, the bot puts the previous one back with another commit; the comment lists the ones accepted in the pull request, even when their tests already pass.
+
+Only people with write access can decide. To make the review compulsory, add `eyeshine/review` to the required checks of your branch.
+
+:::note[About these pictures]
+eyeshine wrote these comments and GitHub rendered them; the frame around them is ours.
+:::
+
+## The model on GitHub
+
+GitHub cannot reach a model that runs on your laptop. Use a hosted one, with its key in a [secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), or [replay recorded answers](../../reference/configuration/). Without a model, the changed AI regions fail instead of being judged.
+
+GitHub Copilot works here too, also with its free plan:
+
+1. Create a [token of your personal account](https://github.com/settings/personal-access-tokens/new?name=eyeshine&description=Copilot+for+visual+tests&expires_in=90&user_copilot_requests=read). The only permission it needs is **Copilot Requests**.
+2. Save it in the repository as a secret with the name `COPILOT_GITHUB_TOKEN`.
+3. Add it to the step that runs the tests:
+
+```yaml
+env:
+  COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+```
+
+The free plan has a monthly allowance, and Copilot chooses the model, so answers may change a little from one run to another. If you want the same result every time, [record the answers](../../reference/configuration/).
+
+If your project receives pull requests from forks, read [how they work](../../reference/github/) first: GitHub gives them fewer permissions.
+
+## You are a tiger now
+
+<Tiger>A baseline, regions, a rule in plain words and a review with a name on it. Nothing moves in your interface without you seeing it.</Tiger>
+
+From here:
+
+- [All the options](../../reference/configuration/)
+- [Security of the pull-request reviews](../../reference/github/#security-model)
+- [Measure a model with your own screenshots](../../reference/ai-eval/)
+- [Questions and problems](https://github.com/eyeshine-dev/eyeshine/issues)

@@ -1,0 +1,3 @@
+# Text files use LF everywhere (generated JSON schemas and baselines manifests are compared byte for byte).
+* text=auto eol=lf
+*.png binary

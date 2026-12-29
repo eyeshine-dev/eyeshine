@@ -1,0 +1,69 @@
+---
+title: eyeshine
+description: Tests visuales para Playwright y Cypress. Los píxeles ven el cambio; las personas deciden si importa.
+template: splash
+hero:
+  title: Los píxeles ven el cambio. Las personas deciden si importa.
+  tagline: eyeshine compara las capturas de tus tests de Playwright y Cypress. Cuando contar píxeles no basta, un modelo de visión elegido por ti dice lo que ve, y una persona tiene la última palabra.
+  actions:
+    - text: De gatito a tigre en seis zarpazos
+      link: ./tutorial/1-first-baseline/
+      icon: right-arrow
+    - text: Abre un informe real
+      link: ../sample-report/
+      variant: minimal
+      icon: external
+---
+
+import Path from "@components/Path.astro";
+import Results from "@components/Results.astro";
+import Shot from "@components/Shot.astro";
+import SpotTheDifference from "@components/SpotTheDifference.astro";
+import Video from "@components/Video.astro";
+
+## ¿Cuál de los dos es un fallo?
+
+Las dos páginas han cambiado. En una, un café cuesta un euro más. En la otra, el título se ha movido menos de medio píxel y nadie puede verlo. El cambio inofensivo tiene casi el triple de píxeles distintos, así que contar píxeles los clasifica justo al revés.
+
+<SpotTheDifference
+  choose="Elige un cambio"
+  before="antes"
+  after="después"
+  slider="Desliza entre el antes y el después"
+  alt="La lista de precios del Whisker Café"
+  lightsOff="Apaga la luz"
+  lightsOn="Enciende la luz"
+  price={{ label: "El precio equivocado", result: "failed", text: "El test se para aquí y te enseña dónde está el cambio." }}
+  nudge={{ label: "El título que se movió", result: "ai-rescued", text: "El test pasa en ámbar y espera a que una persona lo apruebe." }}
+/>
+
+## Resultados que te dicen qué hacer
+
+<Results
+  passed="La captura coincide con su baseline, o solo cambia donde tú lo has permitido."
+  failed="Algo ha cambiado. El informe enseña dónde y, si has configurado una IA, te lo explica."
+  rejected="Un modelo ha mirado el cambio y lo confirma: incumple una regla que escribiste, o una persona lo notaría."
+  rescued="Un modelo cree que nadie podría ver el cambio. Pasa en ámbar hasta que una persona lo apruebe o lo rechace."
+/>
+
+## Revísalo donde lo ejecutas
+
+`npx eyeshine ui` abre tus ejecuciones en el navegador: una captura junto a otra, con un deslizador, superpuestas o como diferencias. No hay servidor que instalar ni cuenta que crear. Las baselines son archivos PNG de tu repositorio.
+
+<Video label="Una revisión en eyeshine: de la lista de ejecuciones a la aprobación" />
+
+## O en la pull request
+
+La acción de GitHub escribe los resultados en un comentario. Marca una casilla para convertir la captura en la nueva baseline, aprobarla solo esta vez o rechazarla.
+
+<Shot name="pr-pending" alt="Comentario en la pull request con la explicación de la IA, la baseline, la captura y sus diferencias, y casillas para convertirla en la nueva baseline, aprobarla solo esta vez o rechazarla" />
+
+## La IA es opcional, y tuya
+
+Sin modelo, eyeshine solo cuenta píxeles y siempre da el mismo resultado. Con modelo, eliges cuál: uno local con Ollama o llama.cpp, el de OpenAI, Anthropic o Gemini con tu propia clave, o GitHub Copilot, incluso con su plan gratuito. En [Qué sale de tu equipo](./privacy/) está exactamente lo que se envía.
+
+## Todos los tigres empezaron siendo gatitos
+
+Seis páginas te llevan de una carpeta vacía a una pull request revisada. Ve a tu ritmo: cada una deja algo funcionando, así que puedes parar donde quieras.
+
+<Path />

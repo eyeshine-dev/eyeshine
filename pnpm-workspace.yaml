@@ -1,0 +1,16 @@
+packages:
+  - packages/*
+  - apps/*
+
+# Cypress's postinstall downloads a ~500 MB binary. It is not needed for unit tests or lint; the Cypress e2e suites
+# install it explicitly with `pnpm exec cypress install`. esbuild's postinstall is only an optimisation: its platform
+# binary comes from an optional dependency. koffi's belongs to the Copilot SDK, which is not run here.
+allowBuilds:
+  cypress: false
+  esbuild: false
+  koffi: false
+
+# The Copilot SDK is a development dependency for its types. The program it runs (about 250 MB per platform) is only
+# needed to ask Copilot, which no test does.
+ignoredOptionalDependencies:
+  - "@microsoft/copilot-sdk-*"

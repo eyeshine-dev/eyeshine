@@ -1,0 +1,125 @@
+---
+title: Des règles en clair
+description: Laissez un contenu changer dans le cadre d’une règle que vérifie un modèle de vision.
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+
+Le café annonce une offre qui change tous les jours. Si vous ignorez cette ligne, personne ne remarquera qu’elle dit ce qu’elle ne devrait pas. Vous voulez qu’elle change, mais seulement pour une autre offre.
+
+:::caution[Cette étape envoie des images à un modèle]
+eyeshine envoie des extraits des captures modifiées au modèle que vous configurez. Avec un modèle local, ils ne quittent pas votre machine. Lisez [ce qui sort de votre machine](../../privacy/) avant de l’utiliser avec de vraies données.
+:::
+
+## Choisir un modèle
+
+Tout modèle de vision convient s’il propose une API compatible avec celle d’OpenAI, ou s’il vient d’Anthropic, de Gemini ou de GitHub Copilot. Si vous n’en avez pas, le plus rapide est l’offre gratuite de GitHub Copilot : allez à son onglet, plus bas. Pour que tout reste sur votre machine, utilisez [Ollama](https://ollama.com) : téléchargez un modèle avec `ollama pull qwen3-vl:8b` et enregistrez ceci :
+
+<Show file="ai" />
+
+Pour un modèle hébergé, changez le fournisseur. `apiKeyEnv` est le **nom** de la variable d’environnement qui contient votre clé, jamais la clé :
+
+<Tabs>
+<TabItem label="GitHub Copilot">
+
+```sh
+npm install --save-dev @microsoft/copilot-sdk
+```
+
+```ts
+provider: {
+  type: "github-copilot",
+  model: "auto",
+},
+```
+
+Aucune clé n’est nécessaire : il utilise votre session de la commande `copilot` ou `gh`. L’offre gratuite suffit. Avec `auto`, Copilot choisit un modèle qui voit les images ; avec un abonnement payant, vous pouvez aussi en indiquer un. Le paquet occupe environ 250 Mo.
+
+Dans les offres individuelles, gratuites ou non, GitHub peut entraîner ses modèles avec ces images, sauf si vous [le désactivez](https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies).
+
+</TabItem>
+<TabItem label="OpenAI">
+
+```ts
+provider: {
+  type: "openai-compatible",
+  baseURL: "https://api.openai.com/v1",
+  model: "<un modèle de vision>",
+  apiKeyEnv: "OPENAI_API_KEY",
+},
+```
+
+</TabItem>
+<TabItem label="Anthropic">
+
+```ts
+provider: {
+  type: "anthropic",
+  model: "<un modèle de vision>",
+  apiKeyEnv: "ANTHROPIC_API_KEY",
+},
+```
+
+</TabItem>
+<TabItem label="Gemini">
+
+```ts
+provider: {
+  type: "gemini",
+  model: "<un modèle de vision>",
+  apiKeyEnv: "GEMINI_API_KEY",
+},
+```
+
+</TabItem>
+</Tabs>
+
+Un modèle local peut mettre du temps à répondre la première fois ; laissez donc plus de temps aux tests :
+
+<Show edit="timeout" />
+
+:::tip[Pas de modèle sous la main ?]
+Poursuivez la lecture : les résultats ci-dessous sont réels. Un modèle de vision local a donné ces réponses quand nous avons enregistré le tutoriel ; le vôtre emploiera d’autres mots.
+:::
+
+## Écrire la règle
+
+Ajoutez l’offre à la page :
+
+<Show edit="offer" />
+
+Et dites dans le test ce qui peut changer. La règle peut être dans votre langue ; ici elle est en anglais, comme la page :
+
+<Show edit="region" />
+
+Acceptez la nouvelle baseline :
+
+<Show command="updateAll" />
+
+## Une autre offre passe
+
+<Show edit="otherOffer" />
+
+Lancez le test. Il passe : le modèle a lu les deux textes et constaté que chacun est une offre.
+
+## Un avis de fermeture, non
+
+<Show edit="closed" />
+
+<Show output="4-rejected" />
+
+Le modèle dit non et le test échoue. Votre règle l’emporte toujours : rien ne peut sauver une vérification qui l’enfreint.
+
+<Shot name="ui-rejected" alt="Vérification rejetée dans l’interface de relecture, avec l’explication du modèle" />
+
+## Essayer une règle avant de l’enregistrer
+
+Trouver les bons mots demande quelques essais. Dans **Edit regions**, dessinez une *AI rule*, écrivez-la et appuyez sur **Try this rule**. Le modèle répond aussitôt, sur les mêmes images que la prochaine exécution enverrait.
+
+<Shot name="ui-try" alt="Éditeur de régions : une règle d’IA sur l’offre et la réponse du modèle, qui la rejette" />
+
+Avant de continuer, remettez l’offre :
+
+<Show edit="reopen" />

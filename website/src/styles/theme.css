@@ -1,0 +1,199 @@
+/* Night (default) is a petrol green where two eyes shine; day is the café's paper. */
+:root {
+  --sl-font: "Atkinson Hyperlegible Next Variable";
+  --sl-font-mono: "Atkinson Hyperlegible Mono Variable";
+  --sl-content-width: 46rem;
+  --sl-text-h1: 2.4rem;
+  --sl-text-h2: 1.65rem;
+  --sl-text-h3: 1.25rem;
+
+  --sl-color-white: #fbf2e2;
+  --sl-color-gray-1: #ece7da;
+  --sl-color-gray-2: #cdd6d0;
+  --sl-color-gray-3: #93a9a6;
+  --sl-color-gray-4: #4d6669;
+  --sl-color-gray-5: #223c41;
+  --sl-color-gray-6: #112529;
+  --sl-color-black: #0b181a;
+  --sl-color-accent-low: #3a2d0d;
+  --sl-color-accent: #ffcf5a;
+  --sl-color-accent-high: #ffdf92;
+  --sl-color-text-invert: #1d1503;
+
+  /* Notes and tips */
+  --sl-hue-blue: 186;
+  --sl-hue-purple: 160;
+}
+
+:root[data-theme="light"] {
+  --sl-color-white: #2a1d15;
+  --sl-color-gray-1: #38291f;
+  --sl-color-gray-2: #4a382c;
+  --sl-color-gray-3: #6d5847;
+  --sl-color-gray-4: #9a836f;
+  --sl-color-gray-5: #e3d2bc;
+  --sl-color-gray-6: #f6ebdb;
+  --sl-color-gray-7: #fbf4e9;
+  --sl-color-black: #fffaf2;
+  --sl-color-accent-low: #cfeee7;
+  --sl-color-accent: #0c7468;
+  --sl-color-accent-high: #07493f;
+  --sl-color-text-invert: #fffaf2;
+  --sl-color-blue-high: hsl(186, 85%, 23%);
+  --sl-color-purple-high: hsl(160, 85%, 20%);
+}
+
+.sl-markdown-content :is(h1, h2, h3),
+h1#_top {
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.sl-markdown-content p,
+.sl-markdown-content li {
+  text-wrap: pretty;
+}
+
+.site-title {
+  gap: 0.6rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+/* The landing page reads as one column with room for the pictures. */
+[data-has-hero] .sl-markdown-content > :is(p, ul, ol:not(.path), h2) {
+  max-width: 44rem;
+}
+[data-has-hero] .sl-markdown-content > h2 {
+  margin-top: clamp(3rem, 8vw, 5.5rem);
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem);
+}
+[data-has-hero] .content-panel + .content-panel {
+  border-top: 0;
+}
+
+/* Movement: see components/Motion.astro. The curve is the same everywhere. */
+:root {
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Code blocks have a .header too. */
+.page > .header,
+.sl-menu-button,
+mobile-starlight-toc nav {
+  transition: transform 0.3s ease;
+}
+.sidebar-pane {
+  transition: inset-block-start 0.3s ease;
+}
+.right-sidebar {
+  transition: padding-top 0.3s ease;
+}
+[data-header-away] :is(.page > .header, .sl-menu-button) {
+  transform: translateY(calc(-1 * var(--sl-nav-height) - 0.5rem));
+}
+/* On phones, the bar with the current section takes the place of the header. */
+[data-header-away] mobile-starlight-toc nav {
+  transform: translateY(calc(1px - var(--sl-nav-height)));
+}
+@media (min-width: 50rem) {
+  [data-header-away] .sidebar-pane {
+    inset-block-start: 0;
+  }
+}
+[data-header-away] .right-sidebar {
+  padding-top: 0;
+}
+
+.reading-line {
+  position: fixed;
+  z-index: calc(var(--sl-z-index-navbar) + 1);
+  inset: 0 0 auto;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #ffcf5a, #58dcc4);
+  pointer-events: none;
+}
+[dir="rtl"] .reading-line {
+  transform-origin: 100% 50%;
+}
+@media print {
+  .reading-line {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  .reveal.shown {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s var(--glide),
+      transform 0.6s var(--glide);
+  }
+
+  /* What is on the screen when the page opens. */
+  .hero > *,
+  main > .content-panel:first-child:not(:has(.hero)) > *,
+  :root:not([data-has-hero]) .sl-markdown-content > :nth-child(-n + 4):not(.reveal, .shown) {
+    animation: rise 0.6s var(--glide) backwards;
+  }
+  .hero > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .hero > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .hero > :nth-child(n + 4) {
+    animation-delay: 0.24s;
+  }
+  :root:not([data-has-hero]) .sl-markdown-content > :nth-child(-n + 4) {
+    animation-delay: 0.1s;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+
+  /* The section that a link of "On this page" leads to. */
+  .sl-markdown-content :is(h2, h3, h4):target {
+    animation: arrive 1.8s ease-out;
+  }
+  @keyframes arrive {
+    0%,
+    45% {
+      color: var(--sl-color-text-accent);
+    }
+  }
+
+  /* From one page to another, the frame stays and the content changes. */
+  @view-transition {
+    navigation: auto;
+  }
+  .page > .header {
+    view-transition-name: header;
+  }
+  ::view-transition-group(root) {
+    animation-duration: 0.22s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page > .header,
+  .sl-menu-button,
+  .sidebar-pane,
+  .right-sidebar,
+  mobile-starlight-toc nav {
+    transition: none;
+  }
+}

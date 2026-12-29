@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "key": "329ba50036ef37d351b13928",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: screenshot size changed from 480x466 to 480x479.\nThe images show an overview of both screenshots.\nThe screenshot changed size from 480x466 to 480x479 pixels. A size change means\nthat something became bigger, smaller, was added or was removed (for example a different font size, spacing\nor text length). Compare sizes, font sizes and spacing carefully; accept only when the cause is clearly harmless\ndynamic content.\nThese region rules already passed and must not be judged again:\n- ai \"date\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": ["c061c83f69bbef00266d52f80e033f1407a585830e80fc88d6eef9e13de61187"]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"layout-change\",\n  \"confidence\": 0.85,\n  \"explanation\": \"The actual screenshot is 13px taller with visibly increased vertical spacing between the form fields and the 'Book table' button, indicating a layout/spacing change rather than harmless dynamic content.\"\n}",
+    "usage": {
+      "inputTokens": 954,
+      "outputTokens": 377
+    }
+  },
+  "recordedAt": "2026-12-14T13:16:12.438Z"
+}

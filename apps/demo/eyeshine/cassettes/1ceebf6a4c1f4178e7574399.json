@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "key": "1ceebf6a4c1f4178e7574399",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 60 pixels differ (0.0059%, allowed 0.00%) in 1 area(s).\nThe images show the 1 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ignore `[data-testid=clock]`\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "43ab1601d53c63fd82197d72b3120a18f5949c1329adb9f72592bef47ccf7370",
+      "247c448821855bbf40c0902ffd2b9c0b06162618e21e36cb78f1bf6c8c8df966",
+      "e43afb885198057536e53a422f8956ee836a2af879f6c4bbaa238fe0bf14d79b",
+      "fec108b06bbcda0658ababd19013028c2a05b0b7c296302586a1adec1d7a9111"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"content-change\",\n  \"confidence\": 0.99,\n  \"explanation\": \"The Latte price changed from €2.90 in the baseline to €3.10 in the actual screenshot. This is a visible change of a price value, which is a real regression.\"\n}",
+    "usage": {
+      "inputTokens": 1028,
+      "outputTokens": 171
+    }
+  },
+  "recordedAt": "2026-12-14T13:16:43.304Z"
+}

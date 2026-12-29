@@ -1,0 +1,69 @@
+---
+title: eyeshine
+description: Visual testing for Playwright and Cypress. Pixels find the change; people decide if it matters.
+template: splash
+hero:
+  title: Pixels find the change. People decide if it matters.
+  tagline: eyeshine compares the screenshots of your Playwright and Cypress tests. When counting pixels is not enough, a vision model of your choice says what it sees, and a person has the last word.
+  actions:
+    - text: From kitten to tiger in six pounces
+      link: ./tutorial/1-first-baseline/
+      icon: right-arrow
+    - text: Open a real report
+      link: ./sample-report/
+      variant: minimal
+      icon: external
+---
+
+import Path from "@components/Path.astro";
+import Results from "@components/Results.astro";
+import Shot from "@components/Shot.astro";
+import SpotTheDifference from "@components/SpotTheDifference.astro";
+import Video from "@components/Video.astro";
+
+## Which one is the bug?
+
+Both pages changed. In one, a coffee costs a euro more. In the other, the title moved by less than half a pixel, which nobody can see. The harmless change has almost three times as many different pixels, so a pixel count gets them the wrong way round.
+
+<SpotTheDifference
+  choose="Choose a change"
+  before="before"
+  after="after"
+  slider="Slide between before and after"
+  alt="The price list of the Whisker Café"
+  lightsOff="Turn off the lights"
+  lightsOn="Turn on the lights"
+  price={{ label: "The wrong price", result: "failed", text: "The test stops here and shows you where." }}
+  nudge={{ label: "The title that moved", result: "ai-rescued", text: "The test passes in amber and waits for a person to approve it." }}
+/>
+
+## Results you can act on
+
+<Results
+  passed="The capture matches its baseline, or it only differs where you allowed it."
+  failed="Something changed. The report shows the place, and the AI, if you configured one, explains it."
+  rejected="A model looked at the change and confirmed it: it breaks a rule you wrote, or a person would notice it."
+  rescued="A model thinks nobody could see the change. It passes in amber until a person approves or rejects it."
+/>
+
+## Review it where it runs
+
+`npx eyeshine ui` opens your runs in the browser: side by side, with a slider, overlaid or as a diff. There is no server to install and no account to create. Baselines are PNG files in your repository.
+
+<Video label="A review in eyeshine: from the list of runs to the approval" />
+
+## Or in the pull request
+
+The GitHub Action writes the results in a comment. Tick a box to make the capture the new baseline, to approve it only this time, or to reject it.
+
+<Shot name="pr-pending" alt="Pull-request comment with the AI's explanation, the baseline, the capture and their differences, and boxes to make it the new baseline, approve it only this time or reject it" />
+
+## The AI is optional, and yours
+
+Without a model, eyeshine only counts pixels, with the same result every time. With one, you choose which: a local model through Ollama or llama.cpp, OpenAI, Anthropic or Gemini with your own key, or GitHub Copilot, even with its free plan. [What leaves your machine](./privacy/) says exactly what is sent.
+
+## Every tiger starts as a kitten
+
+Six pages take you from an empty folder to a reviewed pull request. Go at your own pace: each one leaves something working, so you can stop wherever you like.
+
+<Path />

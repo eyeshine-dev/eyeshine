@@ -1,0 +1,92 @@
+---
+title: Relire dans les pull requests
+description: Lancez les tests sur GitHub Actions et approuvez les changements depuis la pull request.
+---
+
+import Shot from "@components/Shot.astro";
+import Show from "@components/Show.astro";
+import Tiger from "@components/Tiger.astro";
+
+Sur votre machine, vous avez l’interface de relecture. En équipe, l’endroit naturel est la pull request.
+
+## Deux workflows
+
+Le premier lance les tests et publie les résultats :
+
+<Show workflow="visual" />
+
+Le second réagit aux commentaires et aux cases de la pull request. Il n’exécute jamais le code de la pull request :
+
+<Show workflow="review" />
+
+Versionnez les deux, avec vos tests et vos baselines, et ouvrez une pull request.
+
+## La première exécution
+
+Si vous avez créé vos baselines sur un Mac ou sous Windows, la première exécution échoue : il n’y en a pas encore pour Linux.
+
+<Show output="6-first-run" />
+
+Pas besoin d’une machine Linux. Regardez la capture dans le commentaire et cochez **Approve and make it the new baseline** :
+
+<Shot name="pr-first-run" alt="Commentaire de pull request : pas de baseline pour Linux, la capture et la case pour en faire la baseline" />
+
+Le bot l’ajoute à votre branche par un commit et relance les tests visuels :
+
+<Shot name="pr-accepted" alt="La case est cochée et le bot répond avec le commit de la nouvelle baseline" />
+
+Le résultat arrive dans un nouveau commentaire, qui dit ce qui a changé depuis le précédent. Les anciens commentaires restent comme historique, sans cases.
+
+Vos autres workflows attendent : GitHub ne les lance pas quand le commit vient d’un bot. Cliquez sur **Approve workflows to run** à la fin de la pull request.
+
+## Les exécutions suivantes
+
+Quand une vérification a besoin d’une personne, le commentaire contient l’explication, les trois images et les cases. Le statut `eyeshine/review` reste rouge jusqu’à ce que quelqu’un décide :
+
+<Shot name="pr-pending" alt="Commentaire avec une vérification sauvée par l’IA en attente de relecture et le statut eyeshine/review en rouge" />
+
+Les cases sont les trois choix de la page précédente. Si vous cochez **Approve only this time**, le bot note qui a décidé, et le statut passe au vert :
+
+<Shot name="pr-approved" alt="Approve only this time est coché, le bot le confirme et le statut eyeshine/review est vert" />
+
+Les exécutions suivantes en tiennent compte : tant que les différences sont les mêmes, le modèle n’est plus interrogé. La baseline ne change pas : si la différence est toujours là, la prochaine pull request posera de nouveau la question. Quand le changement reste, cochez plutôt **Approve and make it the new baseline** : le bot l’ajoute à votre branche, comme lors de la première exécution.
+
+Une vérification qui échoue ne propose que la nouvelle baseline. Si le changement est une erreur, corrigez-la et poussez la correction.
+
+Vous avez coché la mauvaise case ? Décochez-la ou cochez-en une autre. Si c’était une nouvelle baseline, le bot rétablit la précédente avec un autre commit ; le commentaire énumère celles acceptées dans la pull request, même quand leurs tests passent déjà.
+
+Seules les personnes ayant un accès en écriture peuvent décider. Pour rendre la relecture obligatoire, ajoutez `eyeshine/review` aux vérifications requises de votre branche.
+
+:::note[À propos de ces images]
+eyeshine a écrit ces commentaires et GitHub les a mis en forme ; le cadre qui les entoure est de nous.
+:::
+
+## Le modèle sur GitHub
+
+GitHub ne peut pas joindre un modèle qui tourne sur votre portable. Utilisez un modèle hébergé, avec sa clé dans un [secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), ou [rejouez des réponses enregistrées](../../reference/configuration/). Sans modèle, les régions d’IA modifiées échouent, faute de quelqu’un pour les juger.
+
+GitHub Copilot fonctionne ici aussi, même avec son offre gratuite :
+
+1. Créez un [jeton de votre compte personnel](https://github.com/settings/personal-access-tokens/new?name=eyeshine&description=Copilot+for+visual+tests&expires_in=90&user_copilot_requests=read). La seule autorisation nécessaire est **Copilot Requests**.
+2. Enregistrez-le dans le dépôt comme secret, sous le nom `COPILOT_GITHUB_TOKEN`.
+3. Ajoutez-le à l’étape qui exécute les tests :
+
+```yaml
+env:
+  COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+```
+
+L’offre gratuite a une limite mensuelle et c’est Copilot qui choisit le modèle : les réponses peuvent donc varier un peu d’une exécution à l’autre. Pour obtenir toujours le même résultat, [enregistrez les réponses](../../reference/configuration/).
+
+Si votre projet reçoit des pull requests de forks, lisez d’abord [comment elles fonctionnent](../../reference/github/) : GitHub leur donne moins de droits.
+
+## Vous voilà tigre
+
+<Tiger>Une baseline, des régions, une règle écrite en clair et une relecture signée. Rien ne bouge plus dans votre interface sans que vous le voyiez.</Tiger>
+
+Pour aller plus loin :
+
+- [Toutes les options](../../reference/configuration/)
+- [La sécurité des relectures dans les pull requests](../../reference/github/#modèle-de-sécurité)
+- [Mesurer un modèle avec vos propres captures](../../reference/ai-eval/)
+- [Questions et problèmes](https://github.com/eyeshine-dev/eyeshine/issues)

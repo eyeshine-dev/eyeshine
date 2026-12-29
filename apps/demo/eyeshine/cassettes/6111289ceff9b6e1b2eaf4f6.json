@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "key": "6111289ceff9b6e1b2eaf4f6",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: 1411 pixels differ (0.14%, allowed 0.00%) in 5 area(s).\nThe images show the 4 changed area(s) (baseline, actual and diff for each) and an overview.\nThese region rules already passed and must not be judged again:\n- ignore `[data-testid=clock]`\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": [
+      "7fbb98e5d3159a4117e18a7536fe6e8534480a57a017e7f95fa8cf4b01d94e8c",
+      "fa7247832b48dad6c2103ed8a8d9fcc62d6c80cb26e7e3bff440b054c67b9a0d",
+      "691bd316601c64be23264da2844bf3beb7e6aad194363c00678193b3a6fd0f3e",
+      "c3e3abc818fd80a57c291e451d4d47a5acfba5ed35c3a620e88e9389657648c7",
+      "e9ff69139a845188e87728732ee6a7c5b724aa9a2cdac9e368886ef3cfb2c739",
+      "431582078e8372bc64823e4ed91a3237cff2905555f64931ee1c46c8b2d4b346",
+      "e9ff69139a845188e87728732ee6a7c5b724aa9a2cdac9e368886ef3cfb2c739",
+      "1148936f444988c44c38caf1cae9e5d7160dbc96a9f4569b94f0b23ce03983d0",
+      "a35efa7a8ee9e7fad2869a669efc19f69fef35e47f0ad52391c7d6955305793e",
+      "270efa394608e31a100b5fdffb99b9383195c2483f0a4810f641032b6adc93f1",
+      "e8350947863501f38a042f575f1d3d67b5ad7604de1cbeb55c7f35983751f33a",
+      "8813dd477a399af27246d2b9687e3d5eae8da230d30d44b64e57e42b351102e6",
+      "027b9d6d1980b614d9ea99e04ee9bde35a668b3b0c68e0459fbf1ec892710757"
+    ]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"missing-element\",\n  \"confidence\": 0.97,\n  \"explanation\": \"The 'Brownie' (€3.20) row is missing from the Cakes list in the actual screenshot, so 'Apple pie' shifted up and the regions that previously showed 'Apple pie' and '€4.00' are now blank. This is a real content/element removal, not rendering noise.\"\n}",
+    "usage": {
+      "inputTokens": 1823,
+      "outputTokens": 406
+    }
+  },
+  "recordedAt": "2026-12-14T13:16:29.124Z"
+}

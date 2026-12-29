@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "key": "12fc5d35d9e97b1f5d969e2a",
+  "provider": "openai-compatible",
+  "model": "qwen4-35b",
+  "request": {
+    "system": "You review visual regression test results.\nYou receive images of a BASELINE screenshot (the approved version) and of an ACTUAL screenshot (the new version) of\nthe same user interface, usually as crops of one area, sometimes with a DIFF image that highlights changed pixels.\n\nDecide whether the ACTUAL version is acceptable under the instructions of the request.\nBe strict: a test exists to catch regressions. Hiding a real regression is much worse than reporting noise.\nChanged text, prices, numbers or labels, missing or added elements, different colours, fonts or icons, and moved\nor resized elements are real changes unless the instructions explicitly allow them.\n\nAnswer with ONE JSON object and nothing else:\n{\n  \"equivalent\": true or false,\n  \"category\": one of \"rendering-noise\", \"dynamic-content\", \"displacement\", \"content-change\", \"missing-element\", \"added-element\", \"style-change\", \"layout-change\", \"other\",\n  \"confidence\": a number from 0 to 1 (how sure you are of \"equivalent\"),\n  \"explanation\": one or two short sentences in English naming the concrete change you see\n}",
+    "texts": [
+      "The pixel comparison failed: screenshot size changed from 1280x912 to 1280x919.\nThe images show an overview of both screenshots.\nThe screenshot changed size from 1280x912 to 1280x919 pixels. A size change means\nthat something became bigger, smaller, was added or was removed (for example a different font size, spacing\nor text length). Compare sizes, font sizes and spacing carefully; accept only when the cause is clearly harmless\ndynamic content.\nThese region rules already passed and must not be judged again:\n- ai \"clock\"\n- ai \"promotion\"\n- displacement \"booking button\"\nequivalent = true only when the actual screenshot looks the same to a person: the differences are limited to\nanti-aliasing, sub-pixel text positioning, or nearly identical shadows and gradients.\nequivalent = false for any visible change of text, numbers, dates, prices, colours, sizes, spacing, position or\nelements, even when it could be dynamic data: test authors declare dynamic content with AI regions."
+    ],
+    "images": ["7c6834af543649fcd1805b29e96f5567542b7b04aa76e2c576401a79db0a104e"]
+  },
+  "response": {
+    "text": "{\n  \"equivalent\": false,\n  \"category\": \"content-change\",\n  \"confidence\": 0.9,\n  \"explanation\": \"The footer opening hours changed from '9:00-20:00' in the baseline to '8:00-20:00' in the actual, and the overall screenshot height grew by 7px, indicating an undeclared content/layout change outside the approved dynamic regions.\"\n}",
+    "usage": {
+      "inputTokens": 873,
+      "outputTokens": 400
+    }
+  },
+  "recordedAt": "2026-12-14T13:16:16.343Z"
+}
