@@ -7,15 +7,25 @@ import { fileURLToPath } from "node:url";
 
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const root = join(pkgDir, "..", "..");
-const BASE = "https://github.com/eyeshine-dev/eyeshine/blob/main/";
+const REPOSITORY = "eyeshine-dev/eyeshine";
+const PAGES = `https://github.com/${REPOSITORY}/blob/main/`;
+/** GitHub's page of a picture is not the picture. */
+const FILES = `https://raw.githubusercontent.com/${REPOSITORY}/main/`;
 
-/** Markdown links and images whose target is relative (not a URL, not an anchor) point at the repository. */
-export function absoluteLinks(markdown, base = BASE) {
-  return markdown.replace(/(!?\[[^\]]*\]\()([^)\s]+)(\))/g, (match, open, target, close) =>
-    /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target)
-      ? match
-      : `${open}${base}${target.replace(/^\.\//, "")}${close}`,
-  );
+/**
+ * Relative targets (not a URL, not an anchor) point at the repository: links at the page of the file, and pictures at the
+ * file. Both in Markdown and in the HTML of the README (`href`, `src`).
+ */
+export function absoluteLinks(markdown, pages = PAGES, files = FILES) {
+  const absolute = (base, target) =>
+    /^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(target) ? target : `${base}${target.replace(/^\.\//, "")}`;
+  return markdown
+    .replace(/(!?)(\[[^\]]*\]\()([^)\s]+)(\))/g, (_, picture, open, target, close) =>
+      [picture, open, absolute(picture ? files : pages, target), close].join(""),
+    )
+    .replace(/(<[a-z][^>]*?\s)(href|src)="([^"]+)"/g, (_, open, attribute, target) =>
+      [open, `${attribute}="`, absolute(attribute === "src" ? files : pages, target), '"'].join(""),
+    );
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

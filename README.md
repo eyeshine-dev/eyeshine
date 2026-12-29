@@ -1,24 +1,42 @@
-# eyeshine
+<p align="center">
+  <a href="https://eyeshine-dev.github.io/eyeshine/"><img src="docs/assets/banner.svg" alt="eyeshine: visual testing for Playwright and Cypress" width="100%"></a>
+</p>
 
-> **Release candidate in preparation — not published to npm yet.**
+<p align="center">
+  <strong>See what changed on your pages. Let an AI explain it. You decide.</strong>
+</p>
 
-Local-first visual testing for **Playwright** and **Cypress**, with an AI layer you can audit.
+<p align="center">
+  <a href="https://eyeshine-dev.github.io/eyeshine/tutorial/1-first-baseline/">Tutorial: from kitten to tiger</a> ·
+  <a href="https://eyeshine-dev.github.io/eyeshine/reference/configuration/">Reference</a> ·
+  <a href="https://eyeshine-dev.github.io/eyeshine/sample-report/">A real report</a> ·
+  <a href="https://eyeshine-dev.github.io/eyeshine/es/">Español</a> ·
+  <a href="https://eyeshine-dev.github.io/eyeshine/fr/">Français</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/eyeshine-dev/eyeshine/actions/workflows/ci.yml"><img src="https://github.com/eyeshine-dev/eyeshine/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-58dcc4?labelColor=17333a" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Node.js-22.12%2B-ffcf5a?labelColor=17333a" alt="Node.js 22.12 or newer">
+</p>
+
+![A review: the baseline, the new capture and their differences, what the AI says about them, and the approval](docs/assets/review.gif)
 
 - **Deterministic first.** A perceptual pixel diff decides. Regions can be ignored, tolerated or allowed to move.
-- **AI that explains, never silently decides.** Regions can carry natural-language rules ("the promo text may change
-  but must stay a discount in euros"). When the AI thinks a failing screenshot only differs in ways nobody can see, the
-  test passes in amber and a person approves it.
-- **No server.** Baselines live in your repository, every run writes a JSON manifest and an HTML report, and the review
-  UI is a command: `npx eyeshine ui`.
-- **Reviews where you work.** A pull-request comment with the baseline, the new capture and the differences side by
-  side, Approve / Reject boxes and a separate `eyeshine/review` status.
-- **Any model.** OpenAI-compatible endpoints (OpenAI, Ollama, llama.cpp, vLLM, OpenRouter…), Anthropic, Gemini and
-  GitHub Copilot. Model answers can be recorded and replayed, so CI needs neither a model nor a key.
-
-**[Website and tutorial: from kitten to tiger in six pounces](https://eyeshine-dev.github.io/eyeshine/)**, in English,
-Spanish and French.
+- **AI that explains, never silently decides.** Regions can carry rules in plain words ("the promo text may change but
+  must stay a discount in euros"). When the AI thinks a failing screenshot only differs in ways nobody can see, the test
+  passes in amber and a person approves it.
+- **No server.** Baselines live in your repository, every run writes an HTML report, and the review UI is a command:
+  `npx eyeshine ui`.
+- **Reviews where you work.** A pull-request comment with the baseline, the new capture and the differences side by side,
+  a box for each decision and its own status.
+- **Any model, or none.** OpenAI-compatible endpoints (OpenAI, Ollama, llama.cpp, vLLM, OpenRouter…), Anthropic, Gemini
+  and GitHub Copilot, also with its free plan. Answers can be recorded, so CI needs neither a model nor a key.
 
 ## Install
+
+> [!NOTE]
+> Release candidate in preparation: it is not on npm yet.
 
 ```sh
 npm install --save-dev eyeshine
@@ -211,6 +229,10 @@ clock, an ad) does not. Only people decide, never the AI. More in [docs/review.m
 ```
 
 Plus a small `issue_comment` workflow for the review boxes and commands: [docs/github.md](docs/github.md).
+
+<p align="center">
+  <img src="website/src/assets/shots/pr-pending.png" alt="The comment in a pull request: what the AI says, the three pictures, and a box for each decision" width="720">
+</p>
 
 ## Commands
 
