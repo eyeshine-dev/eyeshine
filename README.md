@@ -20,6 +20,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/eyeshine"><img src="https://img.shields.io/npm/v/eyeshine?labelColor=17333a&color=ff8a6b" alt="npm version"></a>
   <a href="https://github.com/eyeshine-dev/eyeshine/actions/workflows/ci.yml"><img src="https://github.com/eyeshine-dev/eyeshine/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-58dcc4?labelColor=17333a" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Node.js-22.12%2B-ffcf5a?labelColor=17333a" alt="Node.js 22.12 or newer">
@@ -39,10 +40,6 @@
   and GitHub Copilot, also with its free plan. Answers can be recorded, so CI needs neither a model nor a key.
 
 ## Install
-
-> [!NOTE]
-> This is a release candidate. [Tell us what you find](https://github.com/eyeshine-dev/eyeshine/issues/new/choose): there
-> is still time to change it before 1.0.
 
 ```sh
 npm install --save-dev eyeshine

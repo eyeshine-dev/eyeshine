@@ -23,6 +23,12 @@ alone can publish.
    gh release create v1.2.3 --generate-notes
    ```
 
+5. Follow the whole tutorial from npm, as a reader would:
+
+   ```sh
+   node website/scripts/tutorial.mjs --published
+   ```
+
 A published version cannot be replaced. If it is wrong, publish another one and `npm deprecate` the bad one.
 
 ## Once, to set it up
