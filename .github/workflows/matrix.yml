@@ -8,7 +8,7 @@ name: Full matrix
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"] # not the moving v1 of the action
 
 concurrency:
   group: matrix-${{ github.ref }}

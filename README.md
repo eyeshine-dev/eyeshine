@@ -36,7 +36,8 @@
 ## Install
 
 > [!NOTE]
-> Release candidate in preparation: it is not on npm yet.
+> This is a release candidate. [Tell us what you find](https://github.com/eyeshine-dev/eyeshine/issues/new/choose): there
+> is still time to change it before 1.0.
 
 ```sh
 npm install --save-dev eyeshine

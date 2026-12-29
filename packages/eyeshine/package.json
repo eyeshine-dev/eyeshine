@@ -2,9 +2,11 @@
   "name": "eyeshine",
   "version": "1.0.0-rc.0",
   "description": "Local-first visual testing for Playwright and Cypress, with auditable AI review.",
+  "author": "Raúl García de Marina",
   "license": "MIT",
   "type": "module",
   "homepage": "https://eyeshine-dev.github.io/eyeshine/",
+  "bugs": "https://github.com/eyeshine-dev/eyeshine/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/eyeshine-dev/eyeshine.git",
@@ -66,6 +68,10 @@
     "dist",
     "schemas"
   ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "build": "tsdown",
     "test": "vitest run",

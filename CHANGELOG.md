@@ -5,7 +5,7 @@ design decisions and their reasons are in [DECISIONS.md](DECISIONS.md).
 
 ## 1.0.0-rc.0 — 2026-12-14
 
-First release candidate. Not published to npm yet.
+First release candidate.
 
 ### Comparison
 
