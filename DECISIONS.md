@@ -568,3 +568,14 @@ Amends D-024. Found by going through the whole flow on a real pull request (#8).
 - **Ids are ordered by their numbers** (`_2` before `_10`), also in the review UI.
 - `apps/demo/scripts/report-check.mjs` uses a report with 240 checks in Chromium, Firefox and WebKit. The full matrix runs
   it.
+
+## D-048 — GitHub proposes a version and a person publishes it
+
+- **No npm token is stored anywhere.** npm trusts one workflow of this repository, and that workflow can only leave a version
+  waiting. A maintainer approves it with two-factor authentication.
+- **Packing and sending are two jobs.** The dependencies of the project run in the first one, which has no permission to
+  publish. The second one runs none of our code.
+- **The registry is in the manifest** (`publishConfig`), so a computer that uses the registry of a company cannot publish
+  there by mistake.
+- **The first version goes from a computer,** because npm only accepts a trusted workflow for a package that exists. The
+  release candidate is that version: it lets us follow the whole tutorial from npm before 1.0.

@@ -47,4 +47,6 @@ them.
 - In pull requests from forks, the results of the visual tests are in the summary of the job. GitHub does not let the
   workflow write a comment there.
 
+Maintainers publish new versions as [RELEASING.md](RELEASING.md) says.
+
 Your contribution is published under the [MIT license](LICENSE) of the project.

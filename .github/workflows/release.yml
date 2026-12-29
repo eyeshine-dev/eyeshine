@@ -1,0 +1,78 @@
+name: Release
+
+# Sends a version to npm when its tag is pushed (v1.2.3, not the moving v1 of the action). Nothing is public until a
+# maintainer approves it on npmjs.com with two-factor authentication. No token is stored: npm trusts this file. The steps
+# are in RELEASING.md.
+#
+# Pull requests that touch the package's manifest or this file only run the first job, which publishes nothing.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-*"]
+  pull_request:
+    paths:
+      - "packages/eyeshine/package.json"
+      - ".github/workflows/release.yml"
+
+concurrency:
+  group: release-${{ github.ref }}
+
+permissions: {}
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false # a release does not trust the files of other runs
+      - if: github.event_name == 'push'
+        name: The tag is the version of the package, and it is in main
+        run: |
+          version=$(node -p "require('./packages/eyeshine/package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag is $GITHUB_REF_NAME and the version is $version" >&2; exit 1
+          fi
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm release:check
+      - run: mkdir "$RUNNER_TEMP/package" && npm pack --pack-destination "$RUNNER_TEMP/package"
+        working-directory: packages/eyeshine
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+
+  # Apart from the other job, so that no dependency of the project runs with the permission to publish.
+  stage:
+    if: github.event_name == 'push'
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - name: Send it to npm, to be approved
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm stage publish "./eyeshine-${GITHUB_REF_NAME#v}.tgz" --tag "$tag"
+          echo "Now approve it on npmjs.com, in **Staged Packages** of your account." >> "$GITHUB_STEP_SUMMARY"
