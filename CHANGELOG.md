@@ -3,9 +3,9 @@
 All notable changes to `eyeshine` are listed here. The project follows [Semantic Versioning](https://semver.org);
 design decisions and their reasons are in [DECISIONS.md](DECISIONS.md).
 
-## 1.0.0-rc.0 — 2026-12-14
+## 1.0.0 — 2026-12-29
 
-First release candidate.
+First release. `1.0.0-rc.0`, published on the same day to try the whole tutorial from npm, does the same.
 
 ### Comparison
 

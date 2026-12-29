@@ -3,6 +3,7 @@
 //   node scripts/tutorial.mjs                      both runners; fails when a step or its output differs from the pages
 //   node scripts/tutorial.mjs playwright           one runner
 //   node scripts/tutorial.mjs --record             rewrites tutorial/outputs with what the steps print
+//   node scripts/tutorial.mjs --published          installs eyeshine from npm, like the reader, instead of packing this one
 //   options: --keep <dir>                          keeps the project and the runs marked `keep` there (screenshots.mjs)
 //
 // The AI steps talk to http://localhost:11434 like the reader's configuration does. A stand-in answers there with the
@@ -32,6 +33,7 @@ const packageDir = join(here, "../../packages/eyeshine");
 const answersFile = join(tutorialDir, "ai-answers.json");
 const args = process.argv.slice(2);
 const record = args.includes("--record");
+const published = args.includes("--published");
 const keepDir = args.includes("--keep") ? args[args.indexOf("--keep") + 1] : undefined;
 const selected = Object.keys(RUNNERS).filter((r) => args.includes(r));
 const runners = selected.length > 0 ? selected : Object.keys(RUNNERS);
@@ -99,8 +101,10 @@ function fail(message, output = "") {
 }
 
 const packDir = mkdtempSync(join(tmpdir(), "eyeshine-pack-"));
-const pack = spawnSync("npm", ["pack", "--pack-destination", packDir], { cwd: packageDir, encoding: "utf8" });
-const tarball = join(packDir, pack.stdout.trim().split("\n").at(-1));
+const pack = published
+  ? undefined
+  : spawnSync("npm", ["pack", "--pack-destination", packDir], { cwd: packageDir, encoding: "utf8" });
+const tarball = pack && join(packDir, pack.stdout.trim().split("\n").at(-1));
 
 /**
  * Errors that VS Code would underline in the project's TypeScript files: there is no tsconfig.json, so these are the
@@ -125,7 +129,8 @@ async function runTutorial(runner) {
   const dir = join(mkdtempSync(join(tmpdir(), `eyeshine-tutorial-${runner}-`)), "cat-cafe");
   mkdirSync(dir);
   const outputs = join(tutorialDir, "outputs", runner);
-  const install = forRunner(commands.install, runner).replace("--save-dev eyeshine", `--save-dev ${tarball}`);
+  const command = forRunner(commands.install, runner);
+  const install = published ? command : command.replace("--save-dev eyeshine", `--save-dev ${tarball}`);
   for (const command of ["npm init -y", ...install.split("\n")]) {
     const { code, output } = await shell(command, dir);
     if (code !== 0) return fail(`${runner}: ${command}`, output);
