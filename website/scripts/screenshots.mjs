@@ -190,6 +190,7 @@ await uiShots("rescued", [{ file: "ui-rescued", route: `checks/${CHECK}`, height
       addEventListener("mouseup", () => (cursor.style.transform = ""));
     });
   });
+  const recording = Date.now();
   const page = await context.newPage();
   const click = async (selector) => {
     const box = await page.locator(selector).first().boundingBox();
@@ -207,6 +208,7 @@ await uiShots("rescued", [{ file: "ui-rescued", route: `checks/${CHECK}`, height
   await page.waitForTimeout(700);
   await click(".check-row a");
   await page.waitForSelector(".compare");
+  const comparison = (Date.now() - recording) / 1000 + 0.2;
   await page.waitForTimeout(1800);
   await click('[data-mode="slider"]');
   await page.waitForSelector("[data-slider]");
@@ -242,6 +244,17 @@ await uiShots("rescued", [{ file: "ui-rescued", route: `checks/${CHECK}`, height
     encoding: "utf8",
   });
   if (ffmpeg.status !== 0) throw new Error(ffmpeg.stderr);
+
+  // The same review for the README, which cannot play a video: from the comparison on, without the lists before it.
+  const filter =
+    "fps=12,scale=1000:-1:flags=lanczos,tpad=stop_mode=clone:stop_duration=1.2,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle";
+  const target = join(root, "docs/assets/review.gif");
+  const gif = spawnSync(
+    "ffmpeg",
+    ["-y", "-ss", String(comparison), "-i", video, "-filter_complex", filter, target],
+    { encoding: "utf8" },
+  );
+  if (gif.status !== 0) throw new Error(gif.stderr);
 }
 
 // Spot the difference: the two captures, cropped, and a transparent picture with the changed pixels only.

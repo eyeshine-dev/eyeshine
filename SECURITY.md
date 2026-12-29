@@ -16,8 +16,8 @@ Fixes go into the latest version.
 ## What matters most
 
 - **Pull requests:** the review workflow runs with a token that can write. A pull request, a comment or a page under
-  test must never make it run code, accept a baseline or approve a change. See the [security
-model](docs/github.md#security-model).
+  test must never make it run code, accept a baseline or approve a change. See the
+  [security model](docs/github.md#security-model).
 - **The review UI:** only your computer can reach it, with the token of its address.
 - **Files of a run:** the manifest, the images and the ZIP of a downloaded run may come from somebody else. Nothing
   outside their folder should be read or written.
