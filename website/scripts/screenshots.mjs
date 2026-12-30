@@ -313,7 +313,7 @@ const CROP = { x: 320, y: 24, width: 640, height: 340 };
 const SHA = "4c1f0de".padEnd(40, "0");
 const BOT = "github-actions[bot]";
 
-async function pullRequest(name) {
+async function pullRequest(name, ...options) {
   const { dir, runDir, check } = project(name);
   const comments = [];
   let status;
@@ -377,7 +377,7 @@ async function pullRequest(name) {
     if (code !== 0) throw new Error(output);
     return output;
   };
-  await run({ pull_request: { number: 7, head: { sha: SHA } } });
+  await run({ pull_request: { number: 7, head: { sha: SHA } } }, ...options);
   return {
     comments,
     status: () => status,
@@ -471,4 +471,7 @@ await prShot("pr-first-run", first);
 console.log((await first.tick("update")).trim());
 await prShot("pr-accepted", first, { from: "Approve and make it" });
 first.close();
+const unanswered = await pullRequest("unanswered", "--questions-url", "https://github.com/whisker/cafe");
+await prShot("pr-questions", unanswered);
+unanswered.close();
 await browser.close();

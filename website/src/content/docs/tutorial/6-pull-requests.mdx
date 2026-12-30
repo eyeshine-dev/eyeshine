@@ -63,7 +63,53 @@ eyeshine wrote these comments and GitHub rendered them; the frame around them is
 
 ## The model on GitHub
 
-GitHub cannot reach a model that runs on your laptop. Use a hosted one, with its key in a [secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), or [replay recorded answers](../../reference/configuration/). Without a model, the changed AI regions fail instead of being judged.
+GitHub cannot reach a model that runs on your computer, and an AI region that changes fails when nobody can judge it. You have three ways out:
+
+- [Your local model](#only-with-your-local-model) answers on your computer, and GitHub repeats its answers.
+- [A hosted model](#with-a-hosted-model) answers in every run.
+- [Nobody answers](#without-an-answer), and a person accepts the change.
+
+If your project receives pull requests from forks, read [how they work](../../reference/github/) first: GitHub gives them fewer permissions.
+
+### Only with your local model
+
+You need no key, and your pictures go to no AI service. Wrap your model in the `replay` provider:
+
+<Show edit="recorded" />
+
+On your computer everything works as before, but every answer is now saved in `eyeshine/cassettes`. GitHub only uses the saved ones.
+
+Try it. Change the offer, and push it together with the configuration:
+
+<Show edit="thirdOffer" />
+
+GitHub does not have that answer, so the test fails and saves the question:
+
+<Show output="6-unanswered" />
+
+<Shot name="pr-questions" alt="Pull-request comment: a question has no recorded answer, with the link to download it and the command to answer it" />
+
+Download the questions from the comment and answer them in the folder of your project. If your browser unzips the file, give the folder instead:
+
+<Show command="record" />
+
+<Show output="6-record" />
+
+Commit `eyeshine/cassettes` and push. The test passes, and that question is never asked again.
+
+:::note[Was it not enough to run the test on my computer first?]
+Not when your computer differs from GitHub's. Each answer is for some exact pixels, and every system draws text in its own way. That is why you answer GitHub's questions, from whatever system you have.
+:::
+
+:::caution[For fixed content]
+Every new content is a new question. If the offer comes from a service that changes it every day, use fixed test data or a hosted model.
+:::
+
+Review that folder in pull requests as if it were code: the answers are text files, and whoever edits them can change what they say. More in [Recorded answers](../../reference/recorded-answers/).
+
+### With a hosted model
+
+It answers in every run, so it also works for content that changes by itself. Save its key in a [secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) and pass it to the step that runs the tests.
 
 GitHub Copilot works here too, also with its free plan:
 
@@ -76,9 +122,11 @@ env:
   COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
 ```
 
-The free plan has a monthly allowance, and Copilot chooses the model, so answers may change a little from one run to another. If you want the same result every time, [record the answers](../../reference/configuration/).
+The free plan has a monthly allowance, and Copilot chooses the model, so answers may change a little from one run to another. If you want the same result every time, [record the answers](../../reference/recorded-answers/).
 
-If your project receives pull requests from forks, read [how they work](../../reference/github/) first: GitHub gives them fewer permissions.
+### Without an answer
+
+If the capture is right, tick **Approve and make it the new baseline**. Nothing differs any more, so there is nothing to ask. For a single change it is often the quickest.
 
 ## You are a tiger now
 

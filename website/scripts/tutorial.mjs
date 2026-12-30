@@ -7,7 +7,8 @@
 //   options: --keep <dir>                          keeps the project and the runs marked `keep` there (screenshots.mjs)
 //
 // The AI steps talk to http://localhost:11434 like the reader's configuration does. A stand-in answers there with the
-// recorded texts of tutorial/ai-answers.json, so CI needs no model. To record real answers, point it to a vision model:
+// recorded texts of tutorial/ai-answers.json, so CI needs no model. To record real answers, delete the ones to ask again
+// from that file and point the script to a vision model:
 //   TUTORIAL_AI_URL=<OpenAI-compatible base URL> TUTORIAL_AI_MODEL=<model> [TUTORIAL_AI_KEY=<key>] … --record
 import { spawn, spawnSync } from "node:child_process";
 import {
@@ -56,17 +57,18 @@ function clean(output, dir) {
 const comparable = (text) => text.replace(/[0-9a-f]*\d[0-9a-f.,-]*/g, "#");
 
 const answers = existsSync(answersFile) ? JSON.parse(readFileSync(answersFile, "utf8")) : {};
-/** Answers recorded in this execution: both runners show the same one. */
-const asked = new Set();
 let current;
+/** Questions received since the last command started. */
+let asks = 0;
 const server = createServer((req, res) => {
   let body = "";
+  asks += 1;
   req.on("data", (chunk) => {
     body += chunk;
   });
   req.on("end", async () => {
     let content = JSON.stringify(answers[current] ?? {});
-    if (live && record && !asked.has(current)) {
+    if (live && record && current && !(current in answers)) {
       const response = await fetch(`${live}/chat/completions`, {
         method: "POST",
         headers: {
@@ -77,7 +79,6 @@ const server = createServer((req, res) => {
       });
       content = (await response.json()).choices[0].message.content;
       answers[current] = JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1));
-      asked.add(current);
     }
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ choices: [{ message: { role: "assistant", content } }] }));
@@ -156,14 +157,28 @@ async function runTutorial(runner) {
     }
     if (!step.run) continue;
     if (step.wait) await new Promise((done) => setTimeout(done, step.wait));
-    if (step.firstOnCi) {
+    if (step.elsewhere) {
       const baselines = join(dir, "eyeshine/baselines");
       for (const name of readdirSync(baselines))
         renameSync(join(baselines, name), join(baselines, `${name}-elsewhere`));
     }
     current = step.ai;
     const command = forRunner(commands[step.run], runner);
-    const { output } = await shell(command, dir, step.firstOnCi ? "true" : "");
+    let run = command;
+    if (step.download) {
+      // What the action uploads (action.yml), in a folder of its own instead of the one of this computer.
+      const downloads = join(dirname(dir), "Downloads");
+      const zip = "python3 -m zipfile -c eyeshine-report-questions.zip questions/*.json";
+      const { code, output } = await shell(
+        `npx eyeshine record --export "${downloads}/questions" && cd "${downloads}" && ${zip}`,
+        dir,
+      );
+      if (code !== 0) return fail(`${label}: the questions could not be downloaded`, output);
+      run = command.replace("~/Downloads", downloads);
+    }
+    asks = 0;
+    const { output } = await shell(run, dir, step.ci ? "true" : "");
+    if (step.ci && asks > 0) return fail(`${label}: CI asked the model`, output);
     const text = clean(output, dir);
     if (step.expect) {
       if (!existsSync(join(dir, ".eyeshine/latest.json")))

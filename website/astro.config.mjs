@@ -107,6 +107,7 @@ export default defineConfig({
             "commands",
             "review",
             "github",
+            "recorded-answers",
             "cypress",
             "ai-eval",
             "mcp",
