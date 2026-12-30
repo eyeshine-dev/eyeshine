@@ -60,6 +60,24 @@ async function finalised(
 }
 
 describe("applyReviewActions", () => {
+  it("makes a capture without a baseline the first one", async () => {
+    const { review: _, ...first } = check("home--new", "failed");
+    const run = await finalised([{ ...first, baseline: { source: "none" } }]);
+    const { manifest, lines } = await applyReviewActions({
+      rootDir: root,
+      config,
+      runDir: run.dir,
+      manifest: run.manifest,
+      action: "update",
+      checkIds: ["home--new"],
+      by: "ana",
+    });
+    const path = "eyeshine/baselines/chrome-1280x800@1x-linux/home--new.png";
+    expect(lines).toEqual([`update: home--new → ${path}`]);
+    expect(existsSync(join(root, path))).toBe(true);
+    expect(manifest.checks[0]?.review).toMatchObject({ required: false, decision: { action: "update" } });
+  });
+
   it("approves checks, records them and rewrites the manifest and the report", async () => {
     const run = await finalised([check("home"), check("menu"), check("book", "failed")], true);
     const result = await applyReviewActions({
