@@ -46,7 +46,7 @@ export const commands = {
   report: "npx eyeshine report",
   ui: "npx eyeshine ui --open",
   approve: "npx eyeshine approve --all-pending",
-  record: "npx eyeshine record --from ~/Downloads/eyeshine-report-questions.zip",
+  record: "npx eyeshine record --pr 7",
 };
 
 const TEST = { playwright: "tests/menu.spec.ts", cypress: "cypress/e2e/menu.cy.js" };
@@ -158,8 +158,8 @@ ${TIME}      <script>
  * The run: files to write, edits to apply and commands to execute, in the order of the pages. `out` names the recorded
  * output (tutorial/outputs/<runner>/<out>.txt); `expect` is the status eyeshine must give; `ai` is the answer the
  * stand-in model gives when the step needs one (scripts/tutorial.mjs --record asks a real model instead); `ci` runs on
- * CI, where no model answers, and `elsewhere` does it with baselines that come from another operating system; `download`
- * leaves in ~/Downloads what the action uploads.
+ * CI, where no model answers, and `elsewhere` does it with baselines that come from another operating system;
+ * `uploaded` first uploads what the action uploads, to the stand-in GitHub of the script.
  */
 export const steps = [
   { page: 1, write: ["page", "gitignore", "config", "support", "test"] },
@@ -209,7 +209,7 @@ export const steps = [
   { page: 6, edit: "recorded" },
   { page: 6, edit: "thirdOffer" },
   { page: 6, run: "test", out: "6-unanswered", expect: "failed", ci: true, keep: "unanswered" },
-  { page: 6, run: "record", out: "6-record", ai: "record", download: true },
+  { page: 6, run: "record", out: "6-record", ai: "record", uploaded: true },
   { page: 6, run: "test", expect: "passed", ci: true },
 ];
 

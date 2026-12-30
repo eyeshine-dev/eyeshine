@@ -2,7 +2,7 @@
 
 title: Integración con GitHub
 description: Workflows, casillas de revisión, cambios de baseline, forks y modelo de seguridad.
-source: e21d857bb3c6
+source: c94a0e130f68
 ---
 
 eyeshine informa en las pull requests y permite decidir sobre los cambios que rescata la IA sin salir de GitHub:
@@ -86,10 +86,10 @@ GitHub no puede llegar a un modelo que está en tu equipo. A Copilot sí, tambi�
 
 ### Un modelo en tu propio equipo
 
-Con [respuestas grabadas](docs/recorded-answers.md), tu modelo responde en tu equipo y GitHub repite lo que dijo. Si un cambio aún no tiene respuesta, su comprobación falla y la acción sube las preguntas como el artefacto `<report-name>-questions`. El comentario y el resumen del job tienen el enlace y dicen cómo responder:
+Con [respuestas grabadas](docs/recorded-answers.md), tu modelo responde en tu equipo y GitHub repite lo que dijo. Si un cambio aún no tiene respuesta, su comprobación falla y la acción sube las preguntas como el artefacto `<report-name>-questions`. El comentario da el comando que las trae a tu equipo y pregunta a tu modelo:
 
 ```sh
-npx eyeshine record --from ~/Downloads/eyeshine-report-questions.zip
+npx eyeshine record --pr 7
 ```
 
 En un monorepo, indica en `working-directory` de la acción el directorio que contiene los tests visuales.

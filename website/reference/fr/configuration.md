@@ -2,7 +2,7 @@
 
 title: Régions et configuration
 description: Les types de région, eyeshine.config.ts et ce que l’IA peut faire.
-source: d258e237c7ab
+source: 6b837d166acd
 ---
 
 ## Régions
@@ -65,7 +65,7 @@ export default defineConfig({
 - Beaucoup de modèles de raisonnement n’acceptent que leur propre température. Quand l’un d’eux refuse la valeur par défaut, eyeshine repose la question sans elle. S’il refuse une valeur que vous avez choisie, vous voyez son erreur.
 - Google recommande `1` pour Gemini 3 et, à partir de Gemini 3.6 Flash, ses modèles ignorent toute valeur.
 
-**Seulement un modèle sur votre machine.** Enveloppez le fournisseur : `provider: { type: "replay", record: <provider> }`. Votre modèle répond sur votre machine, ses réponses sont enregistrées dans `eyeshine/cassettes` et la CI les répète. Quand la CI a une question sans réponse, `npx eyeshine record` y répond sur votre machine : [Réponses enregistrées](docs/recorded-answers.md).
+**Seulement un modèle sur votre machine.** Enveloppez le fournisseur : `provider: { type: "replay", record: <provider> }`. Votre modèle répond sur votre machine, ses réponses sont enregistrées dans `eyeshine/cassettes` et la CI les répète. Quand la CI a une question sans réponse, `npx eyeshine record --pr <number>` y répond sur votre machine : [Réponses enregistrées](docs/recorded-answers.md).
 
 **Ce qui est envoyé au modèle.** Seulement quand une vérification diffère de sa baseline : des extraits des zones modifiées ou des régions d’IA et, pour sauver une vérification, une copie réduite de toute la capture. Les régions `ignore` peuvent y apparaître ; utilisez `stabilize.hide` pour ce qui ne doit jamais être envoyé. Sans bloc `ai`, rien ne sort de votre machine. Il n’y a aucune télémétrie.
 

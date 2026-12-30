@@ -2,7 +2,7 @@
 
 title: Intégration avec GitHub
 description: Workflows, cases de relecture, changements de baseline, forks et modèle de sécurité.
-source: e21d857bb3c6
+source: c94a0e130f68
 ---
 
 eyeshine publie ses résultats dans les pull requests et permet de décider des changements sauvés par l’IA sans quitter GitHub :
@@ -86,10 +86,10 @@ GitHub ne peut pas atteindre un modèle installé sur votre machine. Copilot, si
 
 ### Un modèle sur votre propre machine
 
-Avec les [réponses enregistrées](docs/recorded-answers.md), votre modèle répond sur votre machine et GitHub répète ce qu’il a dit. Quand un changement n’a pas encore de réponse, sa vérification échoue et l’action envoie les questions dans l’artefact `<report-name>-questions`. Le commentaire et le résumé du job donnent le lien et disent comment répondre :
+Avec les [réponses enregistrées](docs/recorded-answers.md), votre modèle répond sur votre machine et GitHub répète ce qu’il a dit. Quand un changement n’a pas encore de réponse, sa vérification échoue et l’action envoie les questions dans l’artefact `<report-name>-questions`. Le commentaire donne la commande qui les ramène sur votre machine et interroge votre modèle :
 
 ```sh
-npx eyeshine record --from ~/Downloads/eyeshine-report-questions.zip
+npx eyeshine record --pr 7
 ```
 
 Dans un monorepo, indiquez dans `working-directory` de l’action le dossier qui contient les tests visuels.

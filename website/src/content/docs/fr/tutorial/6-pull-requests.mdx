@@ -63,17 +63,21 @@ eyeshine a écrit ces commentaires et GitHub les a mis en forme ; le cadre qui 
 
 ## Le modèle sur GitHub
 
-GitHub ne peut pas joindre un modèle qui tourne sur votre machine, et une région d’IA qui change échoue si personne ne peut la juger. Vous avez trois solutions :
+GitHub ne peut pas joindre un modèle qui tourne sur votre machine, et une région d’IA qui change échoue si personne ne peut la juger. Quelqu’un d’autre doit le faire :
 
-- [Votre modèle local](#seulement-avec-votre-modèle-local) répond sur votre machine et GitHub répète ses réponses.
-- [Un modèle hébergé](#avec-un-modèle-hébergé) répond à chaque exécution.
-- [Personne ne répond](#sans-réponse) et une personne accepte le changement.
+- [Vous](#vous-décidez). C’est le plus rapide.
+- [Votre modèle local](#votre-modèle-local-décide), sur votre machine.
+- [Un modèle hébergé](#un-modèle-hébergé-décide), à chaque exécution.
 
 Si votre projet reçoit des pull requests de forks, lisez d’abord [comment elles fonctionnent](../../reference/github/) : GitHub leur donne moins de droits.
 
-### Seulement avec votre modèle local
+### Vous décidez
 
-Vous n’avez besoin d’aucune clé, et vos images ne vont vers aucun service d’IA. Enveloppez votre modèle dans le fournisseur `replay` :
+Regardez la capture dans le commentaire. Si elle est correcte, cochez **Approve and make it the new baseline**, comme lors de la première exécution. Il n’y a plus de différence, donc plus rien à demander.
+
+### Votre modèle local décide
+
+Votre modèle répond sur votre machine, ses réponses accompagnent votre code et GitHub les répète. Vous n’avez besoin d’aucune clé, et vos images ne vont vers aucun service d’IA. Enveloppez votre modèle dans le fournisseur `replay` :
 
 <Show edit="recorded" />
 
@@ -87,15 +91,21 @@ GitHub n’a pas cette réponse : le test échoue et garde la question :
 
 <Show output="6-unanswered" />
 
-<Shot name="pr-questions" alt="Commentaire de pull request : une question n’a pas de réponse enregistrée, avec le lien pour la télécharger et la commande pour y répondre" />
+Le commentaire vous donne la commande, avec le numéro de votre pull request :
 
-Téléchargez les questions depuis le commentaire et répondez-y dans le dossier de votre projet. Si votre navigateur décompresse le fichier, indiquez plutôt le dossier :
+<Shot name="pr-questions" alt="Commentaire de pull request : une question n’a pas de réponse enregistrée, et la commande pour y répondre avec un modèle local" />
+
+Lancez-la dans le dossier de votre projet. Elle récupère la question sur GitHub, la pose à votre modèle et enregistre la réponse :
 
 <Show command="record" />
 
 <Show output="6-record" />
 
 Versionnez `eyeshine/cassettes` et poussez. Le test passe, et cette question n’est plus jamais posée.
+
+:::note[Il faut la commande gh]
+Elle utilise votre session de [`gh`](https://cli.github.com), la commande de GitHub. Si vous ne l’avez pas, [il existe un autre moyen](../../reference/recorded-answers/#sans-la-commande-gh).
+:::
 
 :::note[Ne suffisait-il pas de lancer d’abord le test sur ma machine ?]
 Non, si votre machine diffère de celle de GitHub. Chaque réponse vaut pour des pixels exacts, et chaque système dessine le texte à sa façon. C’est pourquoi vous répondez aux questions de GitHub, depuis le système que vous avez.
@@ -107,7 +117,7 @@ Chaque nouveau contenu est une nouvelle question. Si l’offre vient d’un serv
 
 Relisez ce dossier dans les pull requests comme du code : les réponses sont des fichiers texte, et quiconque les modifie peut changer ce qu’elles disent. Plus de détails dans [Réponses enregistrées](../../reference/recorded-answers/).
 
-### Avec un modèle hébergé
+### Un modèle hébergé décide
 
 Il répond à chaque exécution : il convient donc aussi au contenu qui change tout seul. Gardez sa clé dans un [secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) et passez-la à l’étape qui exécute les tests.
 
@@ -123,10 +133,6 @@ env:
 ```
 
 L’offre gratuite a une limite mensuelle et c’est Copilot qui choisit le modèle : les réponses peuvent donc varier un peu d’une exécution à l’autre. Pour obtenir toujours le même résultat, [enregistrez les réponses](../../reference/recorded-answers/).
-
-### Sans réponse
-
-Si la capture est correcte, cochez **Approve and make it the new baseline**. Il n’y a plus de différence, donc plus rien à demander. Pour un changement isolé, c’est souvent le plus rapide.
 
 ## Vous voilà tigre
 

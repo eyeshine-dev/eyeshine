@@ -1,4 +1,4 @@
 eyeshine: 1 check — 1 failed
   ✗ menu--price-list--page: Screenshot "menu--price-list--page": AI could not judge region "offer" (no recorded answer in eyeshine/cassettes)
-  ? 1 question has no recorded answer: download this run and ask your model with "eyeshine record --from <file>"
-Run: ~/cat-cafe/.eyeshine/runs/20261230-093708-3793
+  ? 1 question has no recorded answer: ask your model, on your computer, with "eyeshine record --pr 7"
+Run: ~/cat-cafe/.eyeshine/runs/20261230-101329-9c7b

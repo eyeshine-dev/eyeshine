@@ -2,7 +2,7 @@
 
 title: Comandos
 description: Todos los comandos de eyeshine y los sitios donde se revisan los cambios.
-source: 3dc286cce070
+source: 383105fcae73
 ---
 
 ## Comandos
@@ -12,7 +12,7 @@ eyeshine compare <baseline.png> <actual.png>   compara dos archivos PNG
 eyeshine report [--single-file <file.html>]    informe HTML de una ejecución; en un solo archivo, con sus imágenes dentro
 eyeshine approve | reject | update             decisiones de revisión
 eyeshine ui                                    interfaz de revisión
-eyeshine record [--from <dir|zip>]             tu modelo responde a lo que el CI no pudo preguntar
+eyeshine record [--pr <number>]                tu modelo responde a lo que el CI no pudo preguntar
 eyeshine eval <dataset.json>                   puntúa un modelo de visión con pares etiquetados
 eyeshine mcp                                   servidor MCP para asistentes de IA
 eyeshine github [review]                       integración con GitHub Actions

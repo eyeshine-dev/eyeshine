@@ -85,9 +85,44 @@ const server = createServer((req, res) => {
   });
 });
 
+const REPOSITORY = "whisker/cafe";
+const PULL_REQUEST = commands.record.match(/--pr (\d+)/)[1];
+const SHA = "4c1f0de".padEnd(40, "0");
+/** The artifact with the questions of the last run on CI. */
+let uploaded;
+/** A GitHub with one pull request, whose visual tests have uploaded their questions. */
+const github = createServer((req, res) => {
+  const reply = (value) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify(value));
+  };
+  const path = req.url.replace(`/repos/${REPOSITORY}`, "").replace(/\?.*/, "");
+  const repo = { full_name: REPOSITORY };
+  if (path === `/pulls/${PULL_REQUEST}`)
+    return reply({ head: { ref: "new-offer", sha: SHA, repo }, base: { repo } });
+  if (path === "/actions/runs") return reply({ workflow_runs: [{ id: 1, status: "completed" }] });
+  if (path === "/actions/runs/1/artifacts") {
+    const about = { size_in_bytes: uploaded.length, expired: false, created_at: "2026-01-01T00:00:00Z" };
+    return reply({ artifacts: [{ id: 2, name: "eyeshine-report-questions", ...about }] });
+  }
+  if (path === "/actions/artifacts/2/zip") return res.end(uploaded);
+  res.writeHead(404).end("{}");
+});
+
 /** Runs a shell command without blocking the stand-in model, which lives in this process. */
 function shell(command, cwd, ci = "") {
-  const env = { ...process.env, EYESHINE_REVIEWER: "ana", CI: ci, GITHUB_ACTIONS: ci, FORCE_COLOR: "0" };
+  const env = {
+    ...process.env,
+    EYESHINE_REVIEWER: "ana",
+    CI: ci,
+    GITHUB_ACTIONS: ci,
+    GITHUB_REF: ci && `refs/pull/${PULL_REQUEST}/merge`,
+    // The session of the reader, in the stand-in GitHub.
+    GH_REPO: REPOSITORY,
+    GH_TOKEN: "session-of-the-reader",
+    GITHUB_API_URL: `http://127.0.0.1:${github.address().port}`,
+    FORCE_COLOR: "0",
+  };
   return new Promise((done) => {
     const child = spawn(command, { cwd, env, shell: true });
     let output = "";
@@ -164,20 +199,17 @@ async function runTutorial(runner) {
     }
     current = step.ai;
     const command = forRunner(commands[step.run], runner);
-    let run = command;
-    if (step.download) {
-      // What the action uploads (action.yml), in a folder of its own instead of the one of this computer.
-      const downloads = join(dirname(dir), "Downloads");
-      const zip = "python3 -m zipfile -c eyeshine-report-questions.zip questions/*.json";
+    if (step.uploaded) {
+      const zip = "python3 -m zipfile -c questions.zip questions/*.json";
       const { code, output } = await shell(
-        `npx eyeshine record --export "${downloads}/questions" && cd "${downloads}" && ${zip}`,
+        `npx eyeshine record --export ../questions && cd .. && ${zip}`,
         dir,
       );
-      if (code !== 0) return fail(`${label}: the questions could not be downloaded`, output);
-      run = command.replace("~/Downloads", downloads);
+      if (code !== 0) return fail(`${label}: the questions could not be uploaded`, output);
+      uploaded = readFileSync(join(dir, "../questions.zip"));
     }
     asks = 0;
-    const { output } = await shell(run, dir, step.ci ? "true" : "");
+    const { output } = await shell(command, dir, step.ci ? "true" : "");
     if (step.ci && asks > 0) return fail(`${label}: CI asked the model`, output);
     const text = clean(output, dir);
     if (step.expect) {
@@ -211,12 +243,15 @@ async function runTutorial(runner) {
 }
 
 await new Promise((done) => server.listen(11434, "127.0.0.1", done));
+await new Promise((done) => github.listen(0, "127.0.0.1", done));
 try {
   for (const runner of runners) await runTutorial(runner);
   if (record && live) writeFileSync(answersFile, `${JSON.stringify(answers, null, 2)}\n`);
 } finally {
-  server.close();
-  server.closeAllConnections();
+  for (const standIn of [server, github]) {
+    standIn.close();
+    standIn.closeAllConnections();
+  }
 }
 rmSync(packDir, { recursive: true, force: true });
 if (!process.exitCode) console.log(`✓ tutorial (${runners.join(", ")})`);

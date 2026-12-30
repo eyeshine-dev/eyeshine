@@ -2,7 +2,7 @@
 
 title: Respuestas grabadas
 description: Tu modelo responde en tu equipo y el CI repite sus respuestas, sin modelo ni clave.
-source: c1bd2cbc8e01
+source: 250c3bed753b
 ---
 
 Tu modelo responde en tu equipo y el CI repite sus respuestas. Así el CI no necesita modelo, ni clave, ni cupo, y el mismo cambio da siempre el mismo resultado.
@@ -51,21 +51,33 @@ La variable `EYESHINE_AI_REPLAY` cambia el modo de una ejecución: `EYESHINE_AI_
 
 Cada sistema dibuja el texto a su manera, así que lo que grabas en un Mac no le sirve a un CI con Linux. No intentes que coincidan: responde a las preguntas del CI.
 
-1. Sube tu cambio. Si no tiene una respuesta grabada, la comprobación falla y la ejecución guarda la pregunta, con sus imágenes.
-2. Descarga las preguntas. Con la [acción](docs/github.md), el comentario de la pull request y el resumen del job tienen el enlace. En otro CI, guarda `.eyeshine/runs` como artefacto, también cuando los tests fallan.
-3. Respóndelas en tu equipo, en la carpeta del proyecto:
+1. Sube tu cambio. Si no tiene una respuesta grabada, la comprobación falla y la ejecución guarda la pregunta, con sus imágenes. La [acción](docs/github.md) la sube.
+2. En tu equipo, en la carpeta del proyecto, ejecuta el comando que te da el comentario de la pull request:
 
    ```sh
-   npx eyeshine record --from ~/Downloads/eyeshine-report-questions.zip
+   npx eyeshine record --pr 7
    ```
 
-4. Haz commit de `eyeshine/cassettes` y súbelo. Los tests usan las respuestas sin preguntar a nadie.
+3. Haz commit de `eyeshine/cassettes` y súbelo. Los tests usan las respuestas sin preguntar a nadie.
 
-- `--from` acepta el ZIP o una carpeta, porque algunos navegadores descomprimen lo que descargan. Sin él, el comando responde a las preguntas de la última ejecución en tu equipo.
+`--pr` acepta el número de la pull request o su dirección. Lee las preguntas de su último commit con tu sesión de [`gh`](https://cli.github.com), o con el token de `GH_TOKEN`, y no cambia nada en GitHub. El número se busca en el remoto de Git `upstream` y, si no existe, en `origin`.
+
+### Sin el comando gh
+
+El comentario y el resumen del job también enlazan las preguntas. Descárgalas e indica el archivo, o la carpeta si tu navegador lo ha descomprimido:
+
+```sh
+npx eyeshine record --from ~/Downloads/eyeshine-report-questions.zip
+```
+
+En otro CI, guarda `.eyeshine/runs` como artefacto, también cuando los tests fallan, y úsalo igual. `npx eyeshine record --export <dir>` copia ahí solo las preguntas de la última ejecución, para un CI que no quiera publicar nada más.
+
+### Conviene saber
+
+- Sin opciones, `npx eyeshine record` responde a las preguntas de la última ejecución en tu equipo.
 - Un rechazo también se guarda, y entonces el test falla con la explicación. Para volver a preguntar, borra su archivo y repite el comando.
 - Una respuesta que eyeshine no puede leer no se guarda.
 - Usa la misma versión de eyeshine en tu equipo y en CI: otra puede preguntar de otra forma.
-- `npx eyeshine record --export <dir>` copia ahí las preguntas de la última ejecución, para un CI que solo quiera publicar eso. La acción lo hace.
 
 **También puedes no responder.** Si la captura es correcta, [acéptala como nueva baseline](docs/github.md#accepting-a-new-baseline): ya no hay diferencias, así que no hay nada que preguntar. Para un cambio suelto suele ser lo más rápido.
 
