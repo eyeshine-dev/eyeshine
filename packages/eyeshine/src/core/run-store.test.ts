@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { writeQuestions } from "./questions";
 import {
   beginRun,
   beginRunSync,
@@ -248,6 +249,34 @@ describe("finalizeRun", () => {
       'Selector ".clok" (ignore region of the configuration) matched nothing in any compared check',
       'Selector ".ad" (ignore region of the configuration) matched nothing in any compared check',
     ]);
+  });
+
+  it("drops the questions of an attempt that a retry replaced", async () => {
+    const question = (key: string) => ({
+      version: 1 as const,
+      key: key.repeat(24),
+      check: "home--page",
+      subject: "whole image",
+      request: { system: "s", parts: [] },
+    });
+    await beginRun(root, ".eyeshine", info("20261214-100000-aaaa"));
+    await writeQuestions(join(root, ".eyeshine/current/questions"), [question("a"), question("b")]);
+    const verdict = {
+      kind: "rescue",
+      explanation: "e",
+      provider: "replay",
+      model: "m",
+      cacheKey: "k",
+    } as const;
+    await writeCheck(
+      root,
+      ".eyeshine",
+      check("home--page", "failed", {
+        ai: { verdicts: [{ ...verdict, cached: false, error: "e", unanswered: "b".repeat(24) }] },
+      }),
+    );
+    const { dir } = await finalizeRun(root, ".eyeshine", { toolVersion: "1.0.0" });
+    expect(await readdir(join(dir, "questions"))).toEqual([`${"b".repeat(24)}.question.json`]);
   });
 
   it("keeps only the newest runs", async () => {

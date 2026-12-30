@@ -47,6 +47,11 @@ const pages = [
     source: "docs/github.md",
     description: "Workflows, review boxes, baseline updates, forks and the security model.",
   },
+  {
+    slug: "recorded-answers",
+    source: "docs/recorded-answers.md",
+    description: "Your model answers on your computer and CI repeats its answers, without a model or a key.",
+  },
   { slug: "cypress", source: "docs/cypress.md", description: "The Cypress command and plugin." },
   {
     slug: "ai-eval",

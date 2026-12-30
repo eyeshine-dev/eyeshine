@@ -51,5 +51,7 @@ export const AiVerdictSchema = z.object({
   latencyMs: z.number().int().min(0).optional(),
   /** Set when the model call failed; the verdict then never changes a result. */
   error: z.string().optional(),
+  /** Set with `error` when nobody has recorded the answer: name of the question saved in the run (core/questions.ts). */
+  unanswered: z.string().optional(),
 });
 export type AiVerdict = z.infer<typeof AiVerdictSchema>;

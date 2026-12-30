@@ -10,6 +10,7 @@ export * from "./providers/anthropic";
 export type { ProviderOptions } from "./providers/common";
 export * from "./providers/gemini";
 export * from "./providers/openai-compatible";
+export * from "./questions";
 export * from "./replay";
 export * from "./reviewer";
 export type { ContentPart, VisionModel, VisionRequest, VisionResponse } from "./types";

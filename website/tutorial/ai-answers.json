@@ -16,5 +16,11 @@
     "category": "rendering-noise",
     "confidence": 0.96,
     "explanation": "Outside the ignored clock and offer regions, the visible content and layout are unchanged; the remaining differences are limited to text anti-aliasing and sub-pixel rendering."
+  },
+  "record": {
+    "equivalent": true,
+    "category": "content-change",
+    "confidence": 0.99,
+    "explanation": "The text changed from free carrot cake with a large coffee to half-price cake slices, but both are café discounts or deals allowed by the rule."
   }
 }

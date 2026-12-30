@@ -1,5 +1,5 @@
 // Markdown summaries of a run for CI: GitHub job summaries and the sticky pull-request comment.
-import { formatCounts, STATUS_ORDER, statusSymbol, warningsOf } from "./messages";
+import { formatCounts, STATUS_ORDER, statusSymbol, unansweredText, warningsOf } from "./messages";
 import type { RunManifest } from "./schema/manifest";
 import { failingCount } from "./summary";
 
@@ -9,6 +9,10 @@ export const COMMENT_MARKER = "<!-- eyeshine:summary -->";
 export interface MarkdownSummaryOptions {
   /** Link to the full report (for example a CI artifact URL). */
   reportUrl?: string;
+  /** Link to the questions without a recorded answer (a CI artifact with what `eyeshine record --export` writes). */
+  questionsUrl?: string;
+  /** Pull request that the run belongs to. */
+  pullRequest?: number;
   /** Maximum number of rows in the table. Default 50. */
   maxRows?: number;
 }
@@ -47,6 +51,49 @@ export function formatWarnings(manifest: RunManifest): string[] {
   return lines;
 }
 
+export interface UnansweredOptions extends Pick<MarkdownSummaryOptions, "questionsUrl" | "pullRequest"> {
+  /** The reader can accept the captures as new baselines next to this text. */
+  updatable?: boolean;
+}
+
+/**
+ * Markdown lines about the questions that have no recorded answer: [] when there are none, else "",
+ * `**❓ <unansweredText>**`, "" and how to answer them with a model of one's own. With the questions uploaded
+ * (`questionsUrl`) from a pull request, one command does it; otherwise somebody has to download them, or the run.
+ */
+export function formatUnanswered(manifest: RunManifest, options: UnansweredOptions = {}): string[] {
+  const text = unansweredText(manifest);
+  if (text === "") return [];
+  const { questionsUrl, pullRequest, updatable } = options;
+  const direct = questionsUrl !== undefined && pullRequest !== undefined;
+  const download = questionsUrl
+    ? `[Download the questions](${questionsUrl})`
+    : "Download the results of this run (`.eyeshine/runs`)";
+  return [
+    "",
+    `**❓ ${text}**`,
+    "",
+    ...(updatable
+      ? ["If the capture is right, accept it as the new baseline: then there is nothing to ask.", ""]
+      : []),
+    direct
+      ? "To let your model judge it, run this on your computer, in the folder of the project, and commit the answers:"
+      : `To let your model judge it: ${lowerFirst(download)}, run this on your computer, in the folder of the project, and commit the answers:`,
+    "",
+    "```sh",
+    `npx eyeshine record ${direct ? `--pr ${pullRequest}` : "--from <downloaded file>"}`,
+    "```",
+    ...(direct
+      ? [
+          "",
+          `It uses your session of the \`gh\` command. Without it, ${lowerFirst(download)} and use \`--from <file>\`.`,
+        ]
+      : []),
+  ];
+}
+
+const lowerFirst = (text: string): string => text.replace(/[A-Z]/, (letter) => letter.toLowerCase());
+
 /**
  * Markdown summary of a run. Lines (joined with "\n", output ends with "\n"):
  *
@@ -66,7 +113,7 @@ export function formatWarnings(manifest: RunManifest): string[] {
  *      "needs review", " — needs review" is appended
  *      (the details then start with that text when there is no message: "— needs review" without leading space);
  *    - at most `maxRows` rows; when more exist: empty line, then `… and <count> more`.
- * 5. The warnings (formatWarnings).
+ * 5. The questions without a recorded answer (formatUnanswered) and the warnings (formatWarnings).
  */
 export function formatMarkdownSummary(manifest: RunManifest, options: MarkdownSummaryOptions = {}): string {
   const s = manifest.summary;
@@ -112,7 +159,7 @@ export function formatMarkdownSummary(manifest: RunManifest, options: MarkdownSu
       lines.push("", `… and ${rows.length - maxRows} more`);
     }
   }
-  lines.push(...formatWarnings(manifest));
+  lines.push(...formatUnanswered(manifest, options), ...formatWarnings(manifest));
   return `${lines.join("\n")}\n`;
 }
 

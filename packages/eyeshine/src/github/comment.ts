@@ -2,7 +2,7 @@
 // and review checkboxes. AI text is untrusted (a page can try to steer the model), so it is always rendered as
 // plain text.
 import { DECISION_LABELS } from "../core/decision-labels";
-import { escapeMarkdownText, formatWarnings } from "../core/markdown-summary";
+import { escapeMarkdownText, formatUnanswered, formatWarnings } from "../core/markdown-summary";
 import { formatCounts, STATUS_ORDER, statusSymbol } from "../core/messages";
 import type { CheckResult, RunManifest, RunSummary } from "../core/schema/manifest";
 import { failingCount } from "../core/summary";
@@ -21,6 +21,10 @@ export interface CheckImageUrls {
 
 export interface PrCommentInput {
   reportUrl?: string;
+  /** Link to the questions without a recorded answer. */
+  questionsUrl?: string;
+  /** Number of the pull request, for the command that answers those questions. */
+  pullRequest?: number;
   /** Commit that the run tested. */
   sha?: string;
   /** What changed since the previous results (history.ts); "" or missing when there is nothing to say. */
@@ -175,7 +179,7 @@ const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text
  * 2. One section per check whose status is not "passed", ordered by STATUS_ORDER then id, at most maxChecks:
  *    "", `<details open>`, `<summary><statusSymbol> <code><id></code> · <status></summary>`, ""
  *    - when the status is not "ai-rescued", or no AI verdict says why it is, and the check has a message: `**Result:** <escapeMarkdownText(message)>`, ""
- *    - for each AI verdict, in order: `**AI (<what>):** <text>`, "" where what = "whole image" (rescue), "region"
+ *    - for each AI verdict, in order, but the ones without a recorded answer: `**AI (<what>):** <text>`, "" where what = "whole image" (rescue), "region"
  *      (region) or "change" (explain), and text = `request failed — <escapeMarkdownText(error)>` when the verdict has an
  *      error, else `<escapeMarkdownText(explanation)>` + ` _(confidence <confidence.toFixed(2)>)_` when defined
  *    - images, when some https URL exists for the check (URLs not starting with "https://" are ignored): a table with
@@ -192,7 +196,8 @@ const lowerFirst = (text: string): string => text.charAt(0).toLowerCase() + text
  *    - `</details>`
  *    Sections are always open: a folded one, with its boxes inside, was missed.
  * 3. When more checks than maxChecks: "", `… and <n> more checks: see the job summary or the report.`
- * 4. `acceptedList`, then the warnings of the run (formatWarnings).
+ * 4. `acceptedList`, the questions without a recorded answer (formatUnanswered; between HELP_START and HELP_END, because
+ *    they only make sense in the last comment) and the warnings of the run (formatWarnings).
  * 5. When something can be decided, what the boxes do (helpLines), between HELP_START and HELP_END.
  */
 export function renderPrComment(manifest: RunManifest, input: PrCommentInput): string {
@@ -232,6 +237,7 @@ export function renderPrComment(manifest: RunManifest, input: PrCommentInput): s
       lines.push(`**Result:** ${escapeMarkdownText(check.message)}`, "");
     }
     for (const verdict of check.ai?.verdicts ?? []) {
+      if (verdict.unanswered) continue; // The result already says that nobody has recorded the answer.
       let text: string;
       if (verdict.error !== undefined) {
         text = `request failed — ${escapeMarkdownText(verdict.error)}`;
@@ -277,6 +283,12 @@ export function renderPrComment(manifest: RunManifest, input: PrCommentInput): s
     lines.push("", `… and ${rows.length - maxChecks} more checks: see the job summary or the report.`);
   }
   if (input.acceptedList) lines.push("", input.acceptedList);
+  const unanswered = formatUnanswered(manifest, {
+    ...(input.questionsUrl !== undefined ? { questionsUrl: input.questionsUrl } : {}),
+    ...(input.pullRequest !== undefined ? { pullRequest: input.pullRequest } : {}),
+    updatable: updatable.length > 0,
+  });
+  if (unanswered.length > 0) lines.push("", HELP_START, ...unanswered, HELP_END);
   lines.push(...formatWarnings(manifest));
   if (input.reviewable.length > 0 || updatable.length > 0) {
     lines.push("", HELP_START, ...helpLines(updatable.length > 0, input.reviewable.length > 0), HELP_END);

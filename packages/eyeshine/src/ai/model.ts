@@ -1,5 +1,6 @@
 // Builds a VisionModel from the `ai.provider` configuration.
 import { resolve } from "node:path";
+import { isCi } from "../core/ci";
 import type { AiProviderConfig } from "../core/schema/config";
 import { createAnthropicModel } from "./providers/anthropic";
 import type { ProviderOptions } from "./providers/common";
@@ -58,7 +59,8 @@ function requireEnv(name: string, env: ModelContext["env"], purpose: string): st
  *   set (missing or empty → the expandEnv error with purpose "the github-copilot provider").
  * - `replay` → `createReplayModel({ cassetteDir: resolve(ctx.rootDir, cassetteDir), mode, inner })` where
  *   - mode = `env.EYESHINE_AI_REPLAY` when it is non-empty (it must be "replay", "record" or "auto", otherwise
- *     `TypeError("EYESHINE_AI_REPLAY must be replay, record or auto")`), else the configured `mode`;
+ *     `TypeError("EYESHINE_AI_REPLAY must be replay, record or auto")`), else the configured `mode`, else "replay" on CI
+ *     and "auto" elsewhere;
  *   - inner = `createVisionModel(provider.record, ctx)` only when the mode is not "replay" and `record` is configured
  *     (so replaying never needs API keys); otherwise undefined. Mode "record" without a record provider throws the
  *     TypeError of createReplayModel.
@@ -125,7 +127,7 @@ export function createVisionModel(provider: AiProviderConfig, ctx: ModelContext)
       });
     case "replay": {
       const fromEnv = ctx.env.EYESHINE_AI_REPLAY;
-      let mode: "replay" | "record" | "auto" = provider.mode;
+      let mode = provider.mode ?? (isCi(ctx.env) ? "replay" : "auto");
       if (fromEnv !== undefined && fromEnv !== "") {
         if (fromEnv !== "replay" && fromEnv !== "record" && fromEnv !== "auto") {
           throw new TypeError("EYESHINE_AI_REPLAY must be replay, record or auto");

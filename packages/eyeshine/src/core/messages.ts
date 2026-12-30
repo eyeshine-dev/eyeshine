@@ -1,4 +1,5 @@
 // Plain-text messages for terminals and CI logs.
+import { unansweredKeys } from "./questions";
 import type { CheckResult, RunManifest } from "./schema/manifest";
 
 /** Status order used in listings (most severe first). */
@@ -69,11 +70,20 @@ export function formatCheckLine(check: CheckResult): string {
   return `  ${statusSymbol(check.status)} ${check.id}: ${message}`;
 }
 
+/** "1 question has no recorded answer" / "<n> questions have no recorded answer"; "" when every question has one. */
+export function unansweredText(manifest: RunManifest): string {
+  const count = unansweredKeys(manifest.checks).length;
+  if (count === 0) return "";
+  return `${count} ${count === 1 ? "question has" : "questions have"} no recorded answer`;
+}
+
 /**
  * Multi-line run summary:
  * - line 1: `eyeshine: <total> check(s) — <formatCounts>` ("check" when total is 1, else "checks");
  * - then one formatCheckLine per check whose status is not "passed", ordered by STATUS_ORDER then id;
  * - then one line `  ⚠ <id>: <warning>` per warning (warningsOf), whatever the status of the check;
+ * - then, when some question has no recorded answer, one line `  ? <unansweredText>: ` + how to ask it with
+ *   `eyeshine record`, which on CI happens on another computer;
  * - last line: `Run: <runDir>`.
  * Lines are joined with "\n" (no trailing newline).
  */
@@ -98,6 +108,16 @@ export function formatRunSummary(manifest: RunManifest, runDir: string): string 
     lines.push(formatCheckLine(check));
   }
   for (const { id, warning } of warningsOf(manifest)) lines.push(`  ⚠ ${id}: ${warning}`);
+  const unanswered = unansweredText(manifest);
+  const { ci } = manifest.run;
+  if (unanswered !== "")
+    lines.push(
+      ci === undefined
+        ? `  ? ${unanswered}: ask your model with "eyeshine record"`
+        : ci.provider === "github-actions" && ci.pr !== undefined
+          ? `  ? ${unanswered}: ask your model, on your computer, with "eyeshine record --pr ${ci.pr}"`
+          : `  ? ${unanswered}: download this run and ask your model with "eyeshine record --from <file>"`,
+    );
   lines.push(`Run: ${runDir}`);
   return lines.join("\n");
 }

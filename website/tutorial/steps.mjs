@@ -46,6 +46,7 @@ export const commands = {
   report: "npx eyeshine report",
   ui: "npx eyeshine ui --open",
   approve: "npx eyeshine approve --all-pending",
+  record: "npx eyeshine record --pr 7",
 };
 
 const TEST = { playwright: "tests/menu.spec.ts", cypress: "cypress/e2e/menu.cy.js" };
@@ -54,6 +55,7 @@ const both = (edit) => ({ playwright: edit("playwright"), cypress: edit("cypress
 
 const OFFER = "Today: two flat whites for the price of one!";
 const OTHER_OFFER = "Today: free carrot cake with any large coffee!";
+const THIRD_OFFER = "Today: half price on every slice of cake!";
 const CLOSED = "Closed until Monday: the cats are on holiday.";
 const offer = (text) => `      <p id="offer">${text}</p>\n`;
 const TIME = '      <p>It is <time id="clock"></time></p>\n';
@@ -134,13 +136,30 @@ ${TIME}      <script>
     from: "      h1 { margin: 0; font-size: 44px; }\n",
     to: "      h1 { margin: 0; font-size: 44px; transform: translateX(0.4px); }\n",
   },
+  // Page 6: the model of page 4 gives the answers, and GitHub only repeats them.
+  recorded: {
+    file: "eyeshine.config.ts",
+    from: `      type: "openai-compatible",
+      baseURL: "http://localhost:11434/v1", // Ollama
+      model: "qwen3-vl:8b",
+`,
+    to: `      type: "replay",
+      record: {
+        type: "openai-compatible",
+        baseURL: "http://localhost:11434/v1", // Ollama
+        model: "qwen3-vl:8b",
+      },
+`,
+  },
+  thirdOffer: { file: "index.html", from: offer(OTHER_OFFER), to: offer(THIRD_OFFER) },
 };
 
 /**
  * The run: files to write, edits to apply and commands to execute, in the order of the pages. `out` names the recorded
  * output (tutorial/outputs/<runner>/<out>.txt); `expect` is the status eyeshine must give; `ai` is the answer the
- * stand-in model gives when the step needs one (scripts/tutorial.mjs --record asks a real model instead); `firstOnCi`
- * runs on CI with baselines that come from another operating system.
+ * stand-in model gives when the step needs one (scripts/tutorial.mjs --record asks a real model instead); `ci` runs on
+ * CI, where no model answers, and `elsewhere` does it with baselines that come from another operating system;
+ * `uploaded` first uploads what the action uploads, to the stand-in GitHub of the script.
  */
 export const steps = [
   { page: 1, write: ["page", "gitignore", "config", "support", "test"] },
@@ -176,7 +195,22 @@ export const steps = [
   { page: 5, run: "test", out: "5-approved", expect: "ai-rescued", wait: 1100 },
   { page: 5, run: "update", out: "5-update" },
   { page: 5, run: "test", expect: "passed" },
-  { page: 6, run: "test", out: "6-first-run", expect: "failed", firstOnCi: true, keep: "first-ci-run" },
+  {
+    page: 6,
+    run: "test",
+    out: "6-first-run",
+    expect: "failed",
+    ci: true,
+    elsewhere: true,
+    keep: "first-ci-run",
+  },
+  // Ticking "Approve and make it the new baseline" does this in the pull request.
+  { page: 6, run: "update" },
+  { page: 6, edit: "recorded" },
+  { page: 6, edit: "thirdOffer" },
+  { page: 6, run: "test", out: "6-unanswered", expect: "failed", ci: true, keep: "unanswered" },
+  { page: 6, run: "record", out: "6-record", ai: "record", uploaded: true },
+  { page: 6, run: "test", expect: "passed", ci: true },
 ];
 
 /** The files of the project (by name) right before an edit is applied. */

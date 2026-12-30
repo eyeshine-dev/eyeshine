@@ -5,6 +5,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { z } from "zod";
+import { hashParts } from "./hash";
 import { baseCheckId } from "./naming";
 import {
   type CheckResult,
@@ -32,6 +33,11 @@ const ALLOWED: Record<ReviewAction, readonly CheckResult["status"][]> = {
   update: ["ai-rescued", "ai-rejected", "failed"],
 };
 
+/** Evidence of a check that had no baseline to compare with: its capture can still become the first one. */
+const NO_BASELINE = hashParts(["eyeshine-no-baseline"]);
+const evidenceOf = (check: CheckResult): string | undefined =>
+  check.review?.evidenceHash ?? (check.baseline.source === "none" ? NO_BASELINE : undefined);
+
 /**
  * Validates that `action` applies to `check` and returns the decision bound to its evidence.
  * - approve / reject: only AI-rescued checks (the AI said "equivalent", a person confirms or overrules it);
@@ -47,7 +53,8 @@ export function makeDecision(check: CheckResult, input: DecisionInput): ReviewDe
       `Cannot ${input.action} "${check.id}": its status is ${check.status} (allowed: ${allowed})`,
     );
   }
-  if (check.review === undefined)
+  const evidenceHash = evidenceOf(check);
+  if (evidenceHash === undefined)
     throw new Error(`Cannot ${input.action} "${check.id}": it has no comparison evidence`);
   if (input.action === "update" && check.artifacts.actual === undefined) {
     throw new Error(`Cannot update "${check.id}": the run has no actual capture for it`);
@@ -58,7 +65,7 @@ export function makeDecision(check: CheckResult, input: DecisionInput): ReviewDe
     by,
     at: input.at ?? new Date().toISOString(),
     ...(reason ? { reason } : {}),
-    evidenceHash: check.review.evidenceHash,
+    evidenceHash,
   });
 }
 
@@ -70,11 +77,12 @@ export function applyDecision(manifest: RunManifest, checkId: string, decision: 
   const index = manifest.checks.findIndex((c) => c.id === checkId);
   const check = manifest.checks[index];
   if (check === undefined) throw new Error(`No check "${checkId}" in run ${manifest.run.id}`);
-  if (check.review?.evidenceHash !== decision.evidenceHash) {
+  const { evidenceHash } = decision;
+  if (evidenceOf(check) !== evidenceHash) {
     throw new Error(`The decision for "${checkId}" was made on different evidence`);
   }
   const checks = manifest.checks.slice();
-  checks[index] = { ...check, review: { ...check.review, decision } };
+  checks[index] = { ...check, review: { required: false, evidenceHash, ...check.review, decision } };
   return { ...manifest, checks, summary: summarize(checks) };
 }
 

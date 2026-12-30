@@ -29,7 +29,9 @@ inputs:
     required: false
     default: "true"
   report-name:
-    description: Name of that artifact, without ".html". Give each job its own when several jobs of a workflow report.
+    description: >-
+      Name of that artifact, without ".html". Give each job its own when several jobs of a workflow report. The questions
+      without a recorded answer, if there are any, are in another one with "-questions" at the end.
     required: false
     default: eyeshine-report
   report-url:
@@ -90,6 +92,32 @@ runs:
       with:
         path: ${{ steps.report.outputs.file }}
         archive: false
+    # What the tests could not ask, for somebody with a model to answer with `eyeshine record`. The project may have an
+    # earlier eyeshine, without that command: then there is nothing to upload.
+    - name: Questions without a recorded answer
+      id: questions
+      if: inputs.command == 'report'
+      continue-on-error: true
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        EYESHINE_REPORT_NAME: ${{ inputs.report-name }}
+      run: |
+        set -euo pipefail
+        if ! [[ "$EYESHINE_REPORT_NAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
+          echo "Invalid report-name: $EYESHINE_REPORT_NAME" >&2; exit 2
+        fi
+        dir="$RUNNER_TEMP/$EYESHINE_REPORT_NAME-questions"
+        npx --no-install eyeshine record --export "$dir" 2>/dev/null || exit 0
+        if [ -d "$dir" ]; then echo "dir=$dir" >> "$GITHUB_OUTPUT"; fi
+    - name: Upload the questions
+      id: upload-questions
+      if: steps.questions.outputs.dir != ''
+      continue-on-error: true
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.report-name }}-questions
+        path: ${{ steps.questions.outputs.dir }}
     - name: eyeshine github
       shell: bash
       working-directory: ${{ inputs.working-directory }}
@@ -99,6 +127,7 @@ runs:
         EYESHINE_COMMAND: ${{ inputs.command }}
         EYESHINE_VERSION: ${{ inputs.version }}
         EYESHINE_REPORT_URL: ${{ inputs.report-url || steps.upload.outputs.artifact-url }}
+        EYESHINE_QUESTIONS_URL: ${{ steps.upload-questions.outputs.artifact-url }}
         EYESHINE_ALLOW_SELF_APPROVAL: ${{ inputs.allow-self-approval }}
         EYESHINE_IMAGES: ${{ inputs.images }}
         EYESHINE_IMAGES_BRANCH: ${{ inputs.images-branch }}
@@ -112,6 +141,7 @@ runs:
           report)
             args=(github)
             if [ -n "$EYESHINE_REPORT_URL" ]; then args+=(--report-url "$EYESHINE_REPORT_URL"); fi
+            if [ -n "$EYESHINE_QUESTIONS_URL" ]; then args+=(--questions-url "$EYESHINE_QUESTIONS_URL"); fi
             if [ "$EYESHINE_IMAGES" = "false" ]; then args+=(--no-images); fi
             npx --no-install eyeshine "${args[@]}"
             ;;

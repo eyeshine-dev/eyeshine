@@ -8,6 +8,7 @@ import {
   setHeading,
   summaryWithDecisions,
 } from "./comment";
+import { supersede } from "./history";
 import type { PrDecision } from "./metadata";
 
 const H1 = "1".repeat(64);
@@ -253,6 +254,41 @@ describe("renderPrComment: failures that must not look green", () => {
     expect(body).toContain("## eyeshine — ❌ 1 failing\n\n1 passed, 1 error\n");
     expect(body).toContain("**Result:** The check could not run: timeout");
     expect(body).toContain('**⚠ 1 warning**\n\n- `book--form`: Selector ".x\\_y" matches no element\n');
+  });
+});
+
+describe("renderPrComment: questions without a recorded answer", () => {
+  const run = manifest([
+    check("menu--page", "failed", {
+      message: "AI could not judge",
+      ai: {
+        verdicts: [
+          verdict("region", "AI not asked", { error: "no recorded answer in x", unanswered: "a".repeat(24) }),
+        ],
+      },
+    }),
+  ]);
+  const input = { reviewable: [], decisions: [], questionsUrl: "https://github.com/o/r/artifacts/1" };
+
+  it("links them and says how to answer them, or how not to need it", () => {
+    const body = renderPrComment(run, { ...input, pullRequest: 7, updatable: [{ checkId: "menu--page" }] });
+    expect(body).not.toContain("**AI (region):**");
+    expect(body).toContain("**❓ 1 question has no recorded answer**");
+    expect(body).toContain("accept it as the new baseline: then there is nothing to ask");
+    expect(body).toContain("```sh\nnpx eyeshine record --pr 7\n```");
+    expect(body).toContain(
+      "Without it, [download the questions](https://github.com/o/r/artifacts/1) and use",
+    );
+    const elsewhere = renderPrComment(run, input);
+    expect(elsewhere).not.toContain("accept it as the new baseline");
+    expect(elsewhere).toContain("[download the questions](https://github.com/o/r/artifacts/1), run this on");
+    expect(elsewhere).toContain("npx eyeshine record --from <downloaded file>");
+  });
+
+  it("leaves them out of the comments of earlier runs", () => {
+    const body = supersede(renderPrComment(run, input), "https://next");
+    expect(body).toContain("AI could not judge");
+    expect(body).not.toContain("eyeshine record");
   });
 });
 

@@ -107,8 +107,18 @@ A model on your own machine cannot be reached from GitHub. Copilot can, also wit
   regions fail: they are never accepted without an answer.
 - In a repository of an organization that pays for Copilot, no token is needed: add `copilot-requests: write` to the
   `permissions` and `GITHUB_TOKEN: ${{ github.token }}` to the `env` of the step.
-- Pull requests from forks do not receive secrets. Use [recorded answers](../README.md#configuration) for them, or for
-  every run if you want the same result each time. This repository does both: `.github/workflows/visual.yml`.
+- Pull requests from forks do not receive secrets. Use [recorded answers](recorded-answers.md) for them, or for every run if
+  you want the same result each time. This repository does both: `.github/workflows/visual.yml`.
+
+### A model on your own computer
+
+With [recorded answers](recorded-answers.md), your model answers on your computer and GitHub repeats what it said. When a
+change has no answer yet, its check fails, and the action uploads the questions as the artifact
+`<report-name>-questions`. The comment gives the command that brings them to your computer and asks your model:
+
+```sh
+npx eyeshine record --pr 7
+```
 
 In a monorepo, set `working-directory` in the action to the directory that has the visual tests.
 

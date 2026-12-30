@@ -1,10 +1,10 @@
 // Prompt playground of the region editor: tries one AI region rule against a check's screenshots with the configured
 // model (see ai/try-rule.ts). Each try is a real model request on the user's key, so the server runs one at a time.
 import { readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { z } from "zod";
-import { createVerdictCache } from "../ai/cache";
 import { createVisionModel } from "../ai/model";
+import { verdictCacheFor } from "../ai/reviewer";
 import { tryAiRule } from "../ai/try-rule";
 import type { VisionModel } from "../ai/types";
 import type { ResolvedConfig } from "../core/schema/config";
@@ -84,7 +84,7 @@ export async function tryRegion(ctx: TryRegionContext, body: unknown): Promise<T
       `The AI provider cannot be used: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
-  const cache = ai.cache ? createVerdictCache(join(ctx.rootDir, ctx.config.outputDir, "ai-cache")) : null;
+  const cache = verdictCacheFor(ctx.config, ctx.rootDir);
   return tryAiRule({
     baseline,
     actual,

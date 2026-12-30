@@ -1,0 +1,3 @@
+Asking qwen3-vl:8b: 1 question
+  ✓ menu--price-list--page, region "offer": accepted (0.99) — The text changed from free carrot cake with a large coffee to half-price cake slices, but both are café discounts or deals allowed by the rule.
+1 answer in eyeshine/cassettes. Commit that folder: the tests will use it

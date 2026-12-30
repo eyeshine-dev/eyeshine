@@ -2,7 +2,7 @@
 
 title: Commandes
 description: Toutes les commandes d’eyeshine et les endroits où l’on relit les changements.
-source: 28ccc4666ecf
+source: 383105fcae73
 ---
 
 ## Commandes
@@ -12,6 +12,7 @@ eyeshine compare <baseline.png> <actual.png>   compare deux fichiers PNG
 eyeshine report [--single-file <file.html>]    rapport HTML d’une exécution ; en un seul fichier, avec ses images à l’intérieur
 eyeshine approve | reject | update             décisions de relecture
 eyeshine ui                                    interface de relecture
+eyeshine record [--pr <number>]                votre modèle répond à ce que la CI n’a pas pu demander
 eyeshine eval <dataset.json>                   note un modèle de vision sur des paires étiquetées
 eyeshine mcp                                   serveur MCP pour les assistants d’IA
 eyeshine github [review]                       intégration avec GitHub Actions

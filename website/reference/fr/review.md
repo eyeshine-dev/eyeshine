@@ -2,7 +2,7 @@
 
 title: Relire ce que l’IA a sauvé
 description: Approuver, rejeter et mettre à jour ; l’interface de relecture et l’éditeur de régions.
-source: c428ddb43ca5
+source: 4d850c508439
 ---
 
 Avec `ai.rescue: "review"`, une vérification qui échoue à la comparaison des pixels, mais que l’IA juge équivalente, devient **`ai-rescued`** : le test passe (en ambre dans les rapports) et l’exécution note une **relecture en attente**.
@@ -56,7 +56,7 @@ Pour la région d’IA sélectionnée, **Try this rule** interroge le modèle co
 
 La réponse montre le résultat (Accepted ; Rejected ; Unsure, avec une confiance inférieure à `ai.minConfidence` ; No change, quand aucun pixel n’a changé dans la région et que le modèle n’est pas interrogé ; ou Error), avec la confiance, l’explication du modèle, le fournisseur, le modèle et la durée (ou « from the cache »), et la requête exacte envoyée.
 
-L’essai envoie la même requête que le runner pour cette région (même extrait, même prompt, même modèle) et garde la réponse dans le même cache de verdicts. Avec `ai.cache` activé (par défaut), l’exécution suivante la réutilise donc ; avec le cache désactivé, le modèle est de nouveau interrogé et peut répondre autre chose. Donnez un nom à la région : celles qui n’en ont pas sont étiquetées différemment dans un essai et dans une exécution, et ne partagent donc pas la réponse. Les régions du code qui chevauchent celle que vous essayez peuvent changer l’image des différences que voit le modèle.
+L’essai envoie la même requête que le runner pour cette région (même extrait, même prompt, même modèle) et garde la réponse dans le même cache de verdicts. Avec `ai.cache` activé (par défaut), l’exécution suivante la réutilise donc ; avec le cache désactivé, le modèle est de nouveau interrogé et peut répondre autre chose. Avec les [réponses enregistrées](docs/recorded-answers.md), ce cache n’existe pas : la réponse est enregistrée et l’exécution suivante la répète. Donnez un nom à la région : celles qui n’en ont pas sont étiquetées différemment dans un essai et dans une exécution, et ne partagent donc pas la réponse. Les régions du code qui chevauchent celle que vous essayez peuvent changer l’image des différences que voit le modèle.
 
 Changer la règle (ou la région) efface la réponse ; revenir au texte essayé la fait réapparaître.
 

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { sha256Hex } from "../core/hash";
-import { cassetteKey, createReplayModel } from "./replay";
+import { cassetteKey, createReplayModel, UnansweredError } from "./replay";
 import type { VisionModel, VisionRequest } from "./types";
 
 let dir: string;
@@ -24,14 +24,16 @@ const request: VisionRequest = {
   responseSchema: { type: "object" },
 };
 
-function innerModel(): VisionModel & { calls: number } {
+const ANSWER = '{"equivalent":true,"category":"other","confidence":0.9,"explanation":"ok"}';
+
+function innerModel(text = ANSWER): VisionModel & { calls: number } {
   const model = {
     provider: "openai-compatible",
     model: "qwen-vl",
     calls: 0,
     async complete() {
       model.calls++;
-      return { text: '{"equivalent":true}', usage: { inputTokens: 3 } };
+      return { text, usage: { inputTokens: 3 } };
     },
   };
   return model;
@@ -84,7 +86,7 @@ describe("createReplayModel", () => {
     const recorder = createReplayModel({ cassetteDir: join(dir, "nested"), mode: "record", inner });
     expect([recorder.provider, recorder.model]).toEqual(["replay", "qwen-vl"]);
     expect(await recorder.complete(request)).toEqual({
-      text: '{"equivalent":true}',
+      text: ANSWER,
       usage: { inputTokens: 3 },
     });
     expect(inner.calls).toBe(1);
@@ -100,23 +102,35 @@ describe("createReplayModel", () => {
       provider: "openai-compatible",
       model: "qwen-vl",
       request: { system: "judge", texts: ["rule"], images: [sha256Hex(PNG)] },
-      response: { text: '{"equivalent":true}' },
+      response: { text: ANSWER },
     });
     expect(Number.isNaN(Date.parse(cassette.recordedAt))).toBe(false);
 
     const player = createReplayModel({ cassetteDir: join(dir, "nested") });
     expect(player.model).toBe("replay");
-    expect((await player.complete(request)).text).toBe('{"equivalent":true}');
+    // The recorded model answered, whoever replays it: reports must not say "replay".
+    expect(await player.complete(request)).toMatchObject({ text: ANSWER, model: "qwen-vl" });
+    expect(await player.recorded?.(request)).toMatchObject({ text: ANSWER });
   });
 
-  it("fails clearly when a cassette is missing", async () => {
-    const player = createReplayModel({ cassetteDir: dir });
-    await expect(player.complete(request)).rejects.toThrow(
-      `No cassette for request ${cassetteKey(request)} in ${dir}`,
-    );
-    await expect(
-      createReplayModel({ cassetteDir: dir, displayDir: "eyeshine/cassettes" }).complete(request),
-    ).rejects.toThrow(`No cassette for request ${cassetteKey(request)} in eyeshine/cassettes`);
+  it("says which question has no recorded answer", async () => {
+    const player = createReplayModel({ cassetteDir: dir, displayDir: "eyeshine/cassettes" });
+    const error = await player.complete(request).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(UnansweredError);
+    expect(error).toMatchObject({
+      key: cassetteKey(request),
+      message: "no recorded answer in eyeshine/cassettes",
+    });
+    expect(await player.recorded?.(request)).toBeNull();
+  });
+
+  it("does not record an answer that cannot be read: it would fail on every run", async () => {
+    const inner = innerModel("I think it is fine");
+    const auto = createReplayModel({ cassetteDir: dir, mode: "auto", inner });
+    expect((await auto.complete(request)).text).toBe("I think it is fine");
+    await auto.complete(request);
+    expect(inner.calls).toBe(2);
+    expect(await readdir(dir)).toEqual([]);
   });
 
   it("auto mode replays when possible and records otherwise", async () => {
@@ -127,7 +141,7 @@ describe("createReplayModel", () => {
     expect(inner.calls).toBe(1);
     await expect(
       createReplayModel({ cassetteDir: dir, mode: "auto" }).complete({ ...request, system: "new" }),
-    ).rejects.toThrow(/No cassette/);
+    ).rejects.toThrow(UnansweredError);
   });
 
   it("requires an inner model to record", () => {

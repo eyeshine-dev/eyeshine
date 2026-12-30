@@ -63,7 +63,63 @@ Los comentarios los ha escrito eyeshine y los ha dibujado GitHub; el marco que l
 
 ## El modelo en GitHub
 
-GitHub no puede llegar a un modelo que funciona en tu portátil. Usa uno en la nube, con su clave en un [secreto](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), o [reproduce respuestas grabadas](../../reference/configuration/). Sin modelo, las regiones de IA que cambien fallarán, porque nadie las puede juzgar.
+GitHub no puede llegar a un modelo que funciona en tu equipo, y una región de IA que cambia falla si nadie la puede juzgar. Tiene que hacerlo otro:
+
+- [Tú](#decides-tú). Es lo más rápido.
+- [Tu modelo local](#decide-tu-modelo-local), en tu equipo.
+- [Un modelo en la nube](#decide-un-modelo-en-la-nube), en cada ejecución.
+
+Si tu proyecto recibe pull requests desde forks, lee antes [cómo funcionan](../../reference/github/): GitHub les da menos permisos.
+
+### Decides tú
+
+Mira la captura en el comentario. Si es correcta, marca **Approve and make it the new baseline**, como en la primera ejecución. Ya no hay diferencias, así que no queda nada que preguntar.
+
+### Decide tu modelo local
+
+Tu modelo responde en tu equipo, sus respuestas van con tu código y GitHub las repite. No necesitas ninguna clave y tus imágenes no van a ningún servicio de IA. Envuelve tu modelo en el proveedor `replay`:
+
+<Show edit="recorded" />
+
+En tu equipo todo sigue igual, pero ahora cada respuesta se guarda en `eyeshine/cassettes`. GitHub solo usa las guardadas.
+
+Pruébalo. Cambia la oferta y súbela junto con la configuración:
+
+<Show edit="thirdOffer" />
+
+GitHub no tiene esa respuesta, así que el test falla y guarda la pregunta:
+
+<Show output="6-unanswered" />
+
+El comentario te da el comando, con el número de tu pull request:
+
+<Shot name="pr-questions" alt="Comentario en la pull request: una pregunta no tiene respuesta grabada, y el comando para responderla con un modelo local" />
+
+Ejecútalo en la carpeta de tu proyecto. Trae la pregunta de GitHub, se la hace a tu modelo y guarda la respuesta:
+
+<Show command="record" />
+
+<Show output="6-record" />
+
+Haz commit de `eyeshine/cassettes` y súbelo. El test pasa, y esa pregunta no se vuelve a hacer.
+
+:::note[Necesita el comando gh]
+Usa tu sesión de [`gh`](https://cli.github.com), el comando de GitHub. Si no lo tienes, [hay otra forma](../../reference/recorded-answers/#sin-el-comando-gh).
+:::
+
+:::note[¿No bastaba con ejecutar antes el test en mi equipo?]
+No, si tu equipo no es igual que el de GitHub. Cada respuesta es para unos píxeles exactos, y cada sistema dibuja el texto a su manera. Por eso respondes a las preguntas de GitHub, desde el sistema que tengas.
+:::
+
+:::caution[Para contenido fijo]
+Cada contenido nuevo es una pregunta nueva. Si la oferta viene de un servicio que la cambia cada día, usa datos de prueba fijos o un modelo en la nube.
+:::
+
+Revisa esa carpeta en las pull requests como si fuera código: las respuestas son archivos de texto, y quien los edite puede cambiar lo que dicen. Más en [Respuestas grabadas](../../reference/recorded-answers/).
+
+### Decide un modelo en la nube
+
+Responde en cada ejecución, así que también sirve para el contenido que cambia solo. Guarda su clave en un [secreto](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) y pásala al paso que ejecuta los tests.
 
 GitHub Copilot también sirve aquí, incluso con su plan gratuito:
 
@@ -76,9 +132,7 @@ env:
   COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
 ```
 
-El plan gratuito tiene un límite mensual y es Copilot quien elige el modelo, así que las respuestas pueden variar un poco de una ejecución a otra. Si quieres siempre el mismo resultado, [graba las respuestas](../../reference/configuration/).
-
-Si tu proyecto recibe pull requests desde forks, lee antes [cómo funcionan](../../reference/github/): GitHub les da menos permisos.
+El plan gratuito tiene un límite mensual y es Copilot quien elige el modelo, así que las respuestas pueden variar un poco de una ejecución a otra. Si quieres siempre el mismo resultado, [graba las respuestas](../../reference/recorded-answers/).
 
 ## Ya eres un tigre
 

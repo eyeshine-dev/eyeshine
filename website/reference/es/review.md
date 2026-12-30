@@ -2,7 +2,7 @@
 
 title: Revisar lo que rescata la IA
 description: Aprobar, rechazar y actualizar; la interfaz de revisión y el editor de regiones.
-source: c428ddb43ca5
+source: 4d850c508439
 ---
 
 Con `ai.rescue: "review"`, una comprobación que no pasa la comparación de píxeles, pero que la IA considera equivalente, queda como **`ai-rescued`**: el test pasa (en ámbar en los informes) y la ejecución anota una **revisión pendiente**.
@@ -56,7 +56,7 @@ Con una región de IA seleccionada, **Try this rule** pregunta al modelo configu
 
 La respuesta enseña el resultado (Accepted; Rejected; Unsure, con una confianza menor que `ai.minConfidence`; No change, cuando no ha cambiado ningún píxel dentro de la región y no se pregunta al modelo; o Error), con la confianza, la explicación del modelo, el proveedor, el modelo y el tiempo (o «from the cache»), y la petición exacta que se ha enviado.
 
-La prueba envía la misma petición que enviaría el runner para esa región (el mismo recorte, el mismo prompt y el mismo modelo) y guarda la respuesta en la misma caché de veredictos. Por eso, con `ai.cache` activado (lo está por defecto), la siguiente ejecución la reutiliza; con la caché desactivada se vuelve a preguntar al modelo, y puede responder otra cosa. Ponle nombre a la región: las que no lo tienen se etiquetan de forma distinta en una prueba y en una ejecución, así que no comparten la respuesta. Las regiones del código que se solapan con la que pruebas pueden cambiar la imagen de diferencias que ve el modelo.
+La prueba envía la misma petición que enviaría el runner para esa región (el mismo recorte, el mismo prompt y el mismo modelo) y guarda la respuesta en la misma caché de veredictos. Por eso, con `ai.cache` activado (lo está por defecto), la siguiente ejecución la reutiliza; con la caché desactivada se vuelve a preguntar al modelo, y puede responder otra cosa. Con [respuestas grabadas](docs/recorded-answers.md) no hay esa caché: la respuesta se graba y la siguiente ejecución la repite. Ponle nombre a la región: las que no lo tienen se etiquetan de forma distinta en una prueba y en una ejecución, así que no comparten la respuesta. Las regiones del código que se solapan con la que pruebas pueden cambiar la imagen de diferencias que ve el modelo.
 
 Al cambiar la regla (o la región) se borra la respuesta; si vuelves al texto que probaste, aparece de nuevo.
 

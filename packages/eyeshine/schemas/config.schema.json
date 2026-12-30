@@ -531,11 +531,11 @@
                   "const": "replay"
                 },
                 "cassetteDir": {
+                  "default": "eyeshine/cassettes",
                   "type": "string",
                   "minLength": 1
                 },
                 "mode": {
-                  "default": "replay",
                   "type": "string",
                   "enum": [
                     "replay",
@@ -675,8 +675,7 @@
                 }
               },
               "required": [
-                "type",
-                "cassetteDir"
+                "type"
               ]
             }
           ]

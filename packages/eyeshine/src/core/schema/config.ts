@@ -58,18 +58,20 @@ export type LiveAiProviderConfig = z.output<typeof LiveAiProviderSchema>;
 export const AiProviderSchema = z.discriminatedUnion("type", [
   ...LiveAiProviderSchema.options,
   z.object({
-    /** Serves recorded responses ("cassettes") for deterministic CI and tests. */
+    /** Recorded answers ("cassettes"), so that CI needs neither a model nor a key. */
     type: z.literal("replay"),
-    /** Directory of the cassette files (relative to the config file). */
-    cassetteDir: z.string().min(1),
+    /** Directory of the recorded answers, committed to the repo (relative to the config file). */
+    cassetteDir: z.string().min(1).default("eyeshine/cassettes"),
     /**
-     * - `replay`: only recorded answers; a missing cassette is an AI error (the check keeps its deterministic result)
+     * When omitted: `replay` on CI, `auto` locally.
+     * - `replay`: only recorded answers; without one, the check keeps its deterministic result and the run saves the
+     *   question for `eyeshine record`
      * - `record`: always call `record` and save the answer
      * - `auto`: replay when recorded, otherwise call `record` and save
      * Overridden by the `EYESHINE_AI_REPLAY` environment variable (`replay` | `record` | `auto`).
      */
-    mode: z.enum(["replay", "record", "auto"]).default("replay"),
-    /** Real provider used to record cassettes. */
+    mode: z.enum(["replay", "record", "auto"]).optional(),
+    /** Your model: the one that gives the answers to record. */
     record: LiveAiProviderSchema.optional(),
   }),
 ]);

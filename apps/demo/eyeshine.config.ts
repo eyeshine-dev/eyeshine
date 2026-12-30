@@ -16,6 +16,7 @@ type Provider = NonNullable<EyeshineConfig["ai"]>["provider"];
 const recorded: Provider = {
   type: "replay",
   cassetteDir: "eyeshine/cassettes",
+  mode: "replay",
   record: {
     type: "openai-compatible",
     baseURL: process.env.DEMO_LLM_URL ?? "http://127.0.0.1:8080/v1",
