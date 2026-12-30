@@ -135,6 +135,10 @@ describe("formatRunSummary", () => {
     expect(formatRunSummary(onCi, "/r")).toContain(
       '\n  ? 2 questions have no recorded answer: download this run and ask your model with "eyeshine record --from <file>"\n',
     );
+    onCi.run = { ...run.run, ci: { provider: "github-actions", pr: 7 } };
+    expect(formatRunSummary(onCi, "/r")).toContain(
+      'ask your model, on your computer, with "eyeshine record --pr 7"',
+    );
   });
 
   it("uses the singular for one check", () => {

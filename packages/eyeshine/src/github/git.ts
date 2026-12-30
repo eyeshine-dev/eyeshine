@@ -2,6 +2,7 @@
 // images branch) becomes the baseline in a commit on the pull request's branch, and the tests are dispatched again
 // (pushes made with GITHUB_TOKEN do not trigger workflows).
 import type { GitHubContext } from "../cli/github";
+import { GitHubApiError } from "./api";
 
 export interface PullRequestBranch {
   /** Branch name of the pull request head (e.g. "feature/x"). */
@@ -21,8 +22,7 @@ export interface BaselineFile {
 
 /**
  * Request conventions as in the other github/ modules (Bearer token, accept application/vnd.github+json,
- * x-github-api-version 2022-11-28, JSON bodies with content-type); non-2xx → `Error("GitHub API <METHOD> <path>: HTTP
- * <status>")` unless stated otherwise.
+ * x-github-api-version 2022-11-28, JSON bodies with content-type); non-2xx → GitHubApiError unless stated otherwise.
  */
 
 /** One GitHub API call: the HTTP status and the parsed JSON body (null when the answer is empty). */
@@ -81,7 +81,7 @@ async function request(
 /** Throws the shared GitHub API error unless the answer is 2xx. */
 function ensureOk(method: string, path: string, answer: GitAnswer): void {
   if (answer.status < 200 || answer.status >= 300) {
-    throw new Error(`GitHub API ${method} ${path}: HTTP ${answer.status}`);
+    throw new GitHubApiError(method, path, answer.status);
   }
 }
 

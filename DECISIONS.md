@@ -600,3 +600,10 @@ Amends D-015 and D-017.
 - **An answer that cannot be read is not recorded.** Small local models give some, and it would fail on every run.
 - **The action uploads the questions as a ZIP,** because GitHub shows a single JSON file in the browser instead of
   downloading it. With an earlier eyeshine in the project, which has no `record`, it uploads nothing.
+- **One command, `--pr`.** Downloading a file and passing its path was the part that confused people. The questions are
+  looked up by the last commit and not in the comment, which pull requests from forks do not have.
+- **A box in the pull request cannot do it:** somebody has to give the answer, and GitHub does not reach the model. The box
+  for the new baseline is that person, so the tutorial explains it first. A runner of one's own could answer, but it has to
+  be on, and GitHub advises against it in public repositories.
+- **A GitHub token only goes to its own host.** The host comes from the remote of any clone, so for another one the tokens
+  of github.com in the environment do not count.

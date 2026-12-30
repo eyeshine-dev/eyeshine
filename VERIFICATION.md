@@ -107,9 +107,9 @@ Check every item on a fresh clone before a release. Automated coverage is listed
 ### 14. Answering what CI could not ask (`eyeshine record`)
 
 - Scenario: Any AI scenario without its recorded answer
-- Playwright: `cli/record.test.ts`; the tutorial, page 6 (`website/scripts/tutorial.mjs`)
+- Playwright: `cli/record.test.ts`, `cli/pull-request.test.ts`; the tutorial, page 6 (`website/scripts/tutorial.mjs`)
 - Cypress: same
-- [ ] In `apps/demo`, move a file out of `eyeshine/cassettes` and run `pnpm e2e`: the check fails and the summary says that 1 question has no recorded answer. `DEMO_LLM_*` set, `eyeshine record`: the file is back. In a pull request, the comment links the questions; `eyeshine record --from <zip>` answers them on another computer
+- [ ] In `apps/demo`, move a file out of `eyeshine/cassettes` and run `pnpm e2e`: the check fails and the summary says that 1 question has no recorded answer. `DEMO_LLM_*` set, `eyeshine record`: the file is back. In a pull request with a new offer, run the command of the comment (`eyeshine record --pr <number>`) on another computer and commit: the tests pass
 
 ### 15. Baseline update (`--update-snapshots`)
 

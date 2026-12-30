@@ -114,10 +114,10 @@ A model on your own machine cannot be reached from GitHub. Copilot can, also wit
 
 With [recorded answers](recorded-answers.md), your model answers on your computer and GitHub repeats what it said. When a
 change has no answer yet, its check fails, and the action uploads the questions as the artifact
-`<report-name>-questions`. The comment and the job summary link it and say how to answer:
+`<report-name>-questions`. The comment gives the command that brings them to your computer and asks your model:
 
 ```sh
-npx eyeshine record --from ~/Downloads/eyeshine-report-questions.zip
+npx eyeshine record --pr 7
 ```
 
 In a monorepo, set `working-directory` in the action to the directory that has the visual tests.

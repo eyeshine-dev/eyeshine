@@ -8,7 +8,8 @@ import { readZip } from "./zip";
 /** Directory of the questions inside a run. */
 export const QUESTIONS_DIR = "questions";
 const SUFFIX = ".question.json";
-const MAX_ARCHIVE_BYTES = 1024 ** 3;
+/** Largest archive that is read. */
+export const MAX_ARCHIVE_BYTES = 1024 ** 3;
 
 /** Keys of the questions without a recorded answer in these checks, without repeating any. */
 export function unansweredKeys(checks: readonly CheckResult[]): string[] {
@@ -39,6 +40,24 @@ function parseQuestion(name: string, data: Uint8Array): Question {
   }
 }
 
+/** The questions of these files, sorted by check, then key, and without repeating any. */
+function parseQuestions(files: readonly { name: string; data: Uint8Array }[]): Question[] {
+  const questions = new Map<string, Question>();
+  for (const { name, data } of files) {
+    if (!name.endsWith(SUFFIX)) continue;
+    const question = parseQuestion(basename(name), data);
+    questions.set(question.key, question);
+  }
+  return [...questions.values()].sort((a, b) =>
+    a.check === b.check ? (a.key < b.key ? -1 : 1) : a.check < b.check ? -1 : 1,
+  );
+}
+
+/** The questions in ZIP archives, such as the artifacts of CI: see readQuestions. */
+export function questionsInZips(archives: readonly Uint8Array[]): Question[] {
+  return parseQuestions(archives.flatMap((archive) => readZip(archive)));
+}
+
 /**
  * The questions in `path` (relative to `cwd`): a directory at any depth, or a ZIP archive such as a CI artifact. Sorted by
  * check, then key, and without repeating any.
@@ -48,22 +67,14 @@ export async function readQuestions(path: string, cwd: string): Promise<Question
   const abs = resolve(cwd, path);
   const stats = await stat(abs).catch(() => null);
   if (stats === null) throw new Error(`${path} does not exist`);
-  let files: { name: string; data: Uint8Array }[];
   if (stats.isDirectory()) {
     const names = (await readdir(abs, { recursive: true })).filter((name) => name.endsWith(SUFFIX));
-    files = await Promise.all(names.map(async (name) => ({ name, data: await readFile(join(abs, name)) })));
-  } else {
-    if (stats.size > MAX_ARCHIVE_BYTES) throw new Error(`${path} is larger than ${MAX_ARCHIVE_BYTES} bytes`);
-    const data = await readFile(abs);
-    if (data[0] !== 0x50 || data[1] !== 0x4b) throw new Error(`${path} is not a directory or a ZIP archive`);
-    files = readZip(data).filter(({ name }) => name.endsWith(SUFFIX));
+    return parseQuestions(
+      await Promise.all(names.map(async (name) => ({ name, data: await readFile(join(abs, name)) }))),
+    );
   }
-  const questions = new Map<string, Question>();
-  for (const { name, data } of files) {
-    const question = parseQuestion(basename(name), data);
-    questions.set(question.key, question);
-  }
-  return [...questions.values()].sort((a, b) =>
-    a.check === b.check ? (a.key < b.key ? -1 : 1) : a.check < b.check ? -1 : 1,
-  );
+  if (stats.size > MAX_ARCHIVE_BYTES) throw new Error(`${path} is larger than ${MAX_ARCHIVE_BYTES} bytes`);
+  const data = await readFile(abs);
+  if (data[0] !== 0x50 || data[1] !== 0x4b) throw new Error(`${path} is not a directory or a ZIP archive`);
+  return questionsInZips([data]);
 }

@@ -11,6 +11,8 @@ export interface MarkdownSummaryOptions {
   reportUrl?: string;
   /** Link to the questions without a recorded answer (a CI artifact with what `eyeshine record --export` writes). */
   questionsUrl?: string;
+  /** Pull request that the run belongs to. */
+  pullRequest?: number;
   /** Maximum number of rows in the table. Default 50. */
   maxRows?: number;
 }
@@ -49,28 +51,48 @@ export function formatWarnings(manifest: RunManifest): string[] {
   return lines;
 }
 
+export interface UnansweredOptions extends Pick<MarkdownSummaryOptions, "questionsUrl" | "pullRequest"> {
+  /** The reader can accept the captures as new baselines next to this text. */
+  updatable?: boolean;
+}
+
 /**
- * Markdown lines saying how to answer, with a model of one's own, the questions that have no recorded answer: [] when
- * there are none, else "", `**❓ <unansweredText>**`, "", where to download them (`questionsUrl`, else the run) and the
- * command.
+ * Markdown lines about the questions that have no recorded answer: [] when there are none, else "",
+ * `**❓ <unansweredText>**`, "" and how to answer them with a model of one's own. With the questions uploaded
+ * (`questionsUrl`) from a pull request, one command does it; otherwise somebody has to download them, or the run.
  */
-export function formatUnanswered(manifest: RunManifest, questionsUrl?: string): string[] {
+export function formatUnanswered(manifest: RunManifest, options: UnansweredOptions = {}): string[] {
   const text = unansweredText(manifest);
   if (text === "") return [];
-  const what = questionsUrl
+  const { questionsUrl, pullRequest, updatable } = options;
+  const direct = questionsUrl !== undefined && pullRequest !== undefined;
+  const download = questionsUrl
     ? `[Download the questions](${questionsUrl})`
     : "Download the results of this run (`.eyeshine/runs`)";
   return [
     "",
     `**❓ ${text}**`,
     "",
-    `${what} and ask your model on your computer, in the folder of the project. Then commit the answers:`,
+    ...(updatable
+      ? ["If the capture is right, accept it as the new baseline: then there is nothing to ask.", ""]
+      : []),
+    direct
+      ? "To let your model judge it, run this on your computer, in the folder of the project, and commit the answers:"
+      : `To let your model judge it: ${lowerFirst(download)}, run this on your computer, in the folder of the project, and commit the answers:`,
     "",
     "```sh",
-    "npx eyeshine record --from <downloaded file>",
+    `npx eyeshine record ${direct ? `--pr ${pullRequest}` : "--from <downloaded file>"}`,
     "```",
+    ...(direct
+      ? [
+          "",
+          `It uses your session of the \`gh\` command. Without it, ${lowerFirst(download)} and use \`--from <file>\`.`,
+        ]
+      : []),
   ];
 }
+
+const lowerFirst = (text: string): string => text.replace(/[A-Z]/, (letter) => letter.toLowerCase());
 
 /**
  * Markdown summary of a run. Lines (joined with "\n", output ends with "\n"):
@@ -137,7 +159,7 @@ export function formatMarkdownSummary(manifest: RunManifest, options: MarkdownSu
       lines.push("", `… and ${rows.length - maxRows} more`);
     }
   }
-  lines.push(...formatUnanswered(manifest, options.questionsUrl), ...formatWarnings(manifest));
+  lines.push(...formatUnanswered(manifest, options), ...formatWarnings(manifest));
   return `${lines.join("\n")}\n`;
 }
 

@@ -171,6 +171,7 @@ function stickyBody(
   extra: {
     reportUrl?: string;
     questionsUrl?: string;
+    pullRequest: number | null;
     images: Record<string, CheckImageUrls>;
     updatable: UpdatableEntry[];
     since: string;
@@ -184,6 +185,7 @@ function stickyBody(
     {
       ...(extra.reportUrl ? { reportUrl: extra.reportUrl } : {}),
       ...(extra.questionsUrl ? { questionsUrl: extra.questionsUrl } : {}),
+      ...(extra.pullRequest !== null ? { pullRequest: extra.pullRequest } : {}),
       sha,
       since: extra.since,
       acceptedList: acceptedList(extra.accepted),
@@ -284,6 +286,7 @@ export async function publishRunReview(
     stickyBody(reviewed, headSha, kept, {
       ...(options.reportUrl ? { reportUrl: options.reportUrl } : {}),
       ...(options.questionsUrl ? { questionsUrl: options.questionsUrl } : {}),
+      pullRequest: ctx.pullRequest,
       images: published.urls,
       updatable,
       since,

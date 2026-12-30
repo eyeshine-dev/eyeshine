@@ -65,8 +65,9 @@ Commands:
   compare <baseline.png> <actual.png> [options]   Compare two PNG screenshots
   report [--run <runId>]                          Write the HTML report of a run (latest by default)
          [--single-file <file.html>]              as one file with its images inside, to send it or publish it
-  record [--from <dir|zip>]                       Ask your model what the tests could not, and save its answers: in the
-                                                  latest run, or in the results of another computer (CI)
+  record [--pr <number|url>]                      Ask your model what the tests could not, and save its answers: in the
+                                                  latest run, or in a pull request (with your session of gh)
+         [--from <dir|zip>]                       in the results of another computer or CI
          [--export <dir>]                         only copy those questions there, for CI to publish them
   finalize                                        Finalize the current run and write its manifest
   eval <dataset.json> [--runs <n>] [--json <out>] Score the configured vision model on labelled screenshot pairs
@@ -499,7 +500,10 @@ async function runGithub(argv: readonly string[], io: CliIo): Promise<number> {
     ...(values["report-url"] !== undefined ? { reportUrl: values["report-url"] } : {}),
     ...(values["questions-url"] !== undefined ? { questionsUrl: values["questions-url"] } : {}),
   };
-  const summary = formatMarkdownSummary(run.manifest, options);
+  const summary = formatMarkdownSummary(run.manifest, {
+    ...options,
+    ...(ctx?.pullRequest ? { pullRequest: ctx.pullRequest } : {}),
+  });
   if (await writeStepSummary(summary, env)) log("Job summary written");
   else io.stdout(summary);
   if (ctx === null) return 0;

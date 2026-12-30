@@ -23,6 +23,8 @@ export interface PrCommentInput {
   reportUrl?: string;
   /** Link to the questions without a recorded answer. */
   questionsUrl?: string;
+  /** Number of the pull request, for the command that answers those questions. */
+  pullRequest?: number;
   /** Commit that the run tested. */
   sha?: string;
   /** What changed since the previous results (history.ts); "" or missing when there is nothing to say. */
@@ -281,16 +283,12 @@ export function renderPrComment(manifest: RunManifest, input: PrCommentInput): s
     lines.push("", `… and ${rows.length - maxChecks} more checks: see the job summary or the report.`);
   }
   if (input.acceptedList) lines.push("", input.acceptedList);
-  const unanswered = formatUnanswered(manifest, input.questionsUrl);
-  if (unanswered.length > 0) {
-    lines.push("", HELP_START, ...unanswered);
-    if (updatable.length > 0)
-      lines.push(
-        "",
-        "Or accept the capture as the new baseline, if it is right: then there is nothing to ask.",
-      );
-    lines.push(HELP_END);
-  }
+  const unanswered = formatUnanswered(manifest, {
+    ...(input.questionsUrl !== undefined ? { questionsUrl: input.questionsUrl } : {}),
+    ...(input.pullRequest !== undefined ? { pullRequest: input.pullRequest } : {}),
+    updatable: updatable.length > 0,
+  });
+  if (unanswered.length > 0) lines.push("", HELP_START, ...unanswered, HELP_END);
   lines.push(...formatWarnings(manifest));
   if (input.reviewable.length > 0 || updatable.length > 0) {
     lines.push("", HELP_START, ...helpLines(updatable.length > 0, input.reviewable.length > 0), HELP_END);

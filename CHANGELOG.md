@@ -8,8 +8,9 @@ design decisions and their reasons are in [DECISIONS.md](DECISIONS.md).
 A model on your own computer is now enough for pull requests too:
 [Recorded answers](https://eyeshine-dev.github.io/eyeshine/reference/recorded-answers/).
 
-- **New command `eyeshine record`:** your model answers, on your computer, what CI could not ask. `--from` reads the results
-  of CI, from a ZIP or a folder, so it does not matter that you use macOS or Windows and CI uses Linux.
+- **New command `eyeshine record --pr <number>`:** it brings the questions that CI could not ask, your model answers them on
+  your computer, and you commit the answers. It does not matter that you use macOS or Windows and CI uses Linux. It uses
+  your session of `gh`; without it, or on another CI, `--from` reads the downloaded results.
 - A check without a recorded answer saves its question in the run. The terminal, the job summary and the pull-request
   comment say how to answer it, and the action uploads the questions.
 - **Changed:** without `mode`, the `replay` provider records on your computer and only replays on CI. Before, it never

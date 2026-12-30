@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -273,6 +274,139 @@ describe("record", () => {
     );
     expect(await main(["record"], io())).toBe(2);
     expect(err.join("")).toContain("record needs a model to ask");
+  });
+});
+
+describe("record --pr", () => {
+  const SHA = "4c1f0de".padEnd(40, "0");
+  const API = "https://api.github.com/repos/whisker/cafe";
+  type Run = { id: number; status: string; artifacts: Array<{ name: string; at: string; zip?: Buffer }> };
+
+  /** GitHub with the workflow runs of the last commit of pull request #7, and the model behind it. */
+  function github(runs: Run[], seen: Array<[string, string | null]> = []): typeof fetch {
+    const artifacts = runs.flatMap((run) => run.artifacts);
+    return (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      if (!url.startsWith(API)) return localModel(input, init);
+      seen.push([url.slice(API.length), new Headers(init?.headers).get("authorization")]);
+      const path = url.slice(API.length).replace(/\?.*/, "");
+      const id = Number(path.match(/\d+/)?.[0]);
+      if (path === "/pulls/7")
+        return Response.json({
+          head: { ref: "new-prices", sha: SHA, repo: { full_name: "ana/cafe" } },
+          base: { repo: { full_name: "whisker/cafe" } },
+        });
+      if (path === "/actions/runs") return Response.json({ workflow_runs: url.includes(SHA) ? runs : [] });
+      if (path.endsWith("/artifacts"))
+        return Response.json({
+          artifacts: runs
+            .find((run) => run.id === id)
+            ?.artifacts.map((artifact) => ({
+              id: artifacts.indexOf(artifact) + 1,
+              name: artifact.name,
+              created_at: artifact.at,
+              expired: artifact.zip === undefined,
+              size_in_bytes: artifact.zip?.length ?? 0,
+            })),
+        });
+      if (path.endsWith("/zip")) return new Response(new Uint8Array(artifacts[id - 1]?.zip ?? []));
+      return new Response("{}", { status: 404 });
+    }) as typeof fetch;
+  }
+  const env = { GH_TOKEN: "t", GH_REPO: "whisker/cafe" };
+  const record = (runs: Run[], pr = "7", seen?: Array<[string, string | null]>) =>
+    main(["record", "--pr", pr], { ...io(), env, fetch: github(runs, seen) });
+
+  /** What the action uploads after a run on CI. */
+  async function uploaded(...args: Parameters<typeof ciRun>): Promise<Buffer> {
+    const { dir } = await ciRun(...args);
+    const names = await readdir(join(dir, "questions"));
+    return zip(
+      await Promise.all(
+        names.map(async (name) => ({ name, data: await readFile(join(dir, "questions", name)) })),
+      ),
+    );
+  }
+
+  it("answers the questions of the last commit with one command", async () => {
+    await ciRun([], "all");
+    const old = zip([{ name: "x.question.json", data: Buffer.from("{}") }]);
+    const current = await uploaded([[2, 2]]);
+    await rm(join(root, ".eyeshine"), { recursive: true });
+    const seen: Array<[string, string | null]> = [];
+    const runs: Run[] = [
+      {
+        id: 21,
+        status: "completed",
+        artifacts: [{ name: "eyeshine-report.html", at: "2026-12-30T10:00:00Z" }],
+      },
+      {
+        id: 22,
+        status: "completed",
+        artifacts: [{ name: "eyeshine-report-questions", at: "2026-12-30T10:05:00Z", zip: current }],
+      },
+      {
+        id: 23,
+        status: "completed",
+        artifacts: [{ name: "eyeshine-report-questions", at: "2026-12-30T09:00:00Z", zip: old }],
+      },
+    ];
+    expect(await record(runs, "7", seen)).toBe(0);
+    expect(out.join("")).toBe(
+      "Asking local-vl: 1 question\n" +
+        '  ✓ home, region "offer": accepted (0.90) — Still an offer\n' +
+        "1 answer in eyeshine/cassettes. Commit that folder: the tests will use it\n",
+    );
+    expect(new Set(seen.map(([, token]) => token))).toEqual(new Set(["Bearer t"]));
+    expect((await ciRun([[2, 2]])).check.status).toBe("passed");
+  });
+
+  it("joins the questions of several jobs", async () => {
+    await ciRun([], "all");
+    const artifacts = [
+      { name: "phone-questions", at: "2026-12-30T10:00:00Z", zip: await uploaded([[2, 2]]) },
+      { name: "desktop-questions", at: "2026-12-30T10:00:00Z", zip: await uploaded([[40, 25]]) },
+    ];
+    expect(await record([{ id: 21, status: "completed", artifacts }])).toBe(0);
+    expect(out.join("")).toContain("Asking local-vl: 2 questions");
+  });
+
+  it("says in which branch to commit when it is another one", async () => {
+    await ciRun([], "all");
+    const runs: Run[] = [
+      {
+        id: 21,
+        status: "completed",
+        artifacts: [{ name: "a-questions", at: "2026-12-30T10:00:00Z", zip: await uploaded([[2, 2]]) }],
+      },
+    ];
+    const git = (...args: string[]) => spawnSync("git", args, { cwd: root });
+    git("init", "-b", "main");
+    expect(await record(runs)).toBe(0);
+    expect(out.join("")).toContain("You are on main: commit it on new-prices\n");
+    out = [];
+    git("symbolic-ref", "HEAD", "refs/heads/new-prices");
+    await record(runs);
+    expect(out.join("")).not.toContain("You are on");
+  });
+
+  it("tells apart that there is nothing to answer, that the tests are running and that the questions are gone", async () => {
+    expect(await record([{ id: 21, status: "completed", artifacts: [] }])).toBe(0);
+    expect(out.join("")).toBe(
+      "No questions without an answer in pull request #7 of whisker/cafe (commit 4c1f0de)\n",
+    );
+    expect(await record([{ id: 21, status: "in_progress", artifacts: [] }])).toBe(1);
+    expect(err.join("")).toContain("its workflows are still running");
+    const gone = [{ name: "a-questions", at: "2026-09-01T10:00:00Z" }];
+    expect(await record([{ id: 21, status: "completed", artifacts: gone }])).toBe(2);
+    expect(err.join("")).toContain("GitHub has already deleted a-questions: run the visual tests again");
+    expect(await record([], "8")).toBe(2);
+    expect(err.join("")).toContain("GitHub does not find pull request #8 of whisker/cafe");
+  });
+
+  it("is only one of the places where the questions can be", async () => {
+    expect(await main(["record", "--pr", "7", "--from", "x"], io())).toBe(2);
+    expect(err.join("")).toContain("Use only one of --pr, --from and --export");
   });
 });
 

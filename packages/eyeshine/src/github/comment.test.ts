@@ -271,13 +271,18 @@ describe("renderPrComment: questions without a recorded answer", () => {
   const input = { reviewable: [], decisions: [], questionsUrl: "https://github.com/o/r/artifacts/1" };
 
   it("links them and says how to answer them, or how not to need it", () => {
-    const body = renderPrComment(run, { ...input, updatable: [{ checkId: "menu--page" }] });
+    const body = renderPrComment(run, { ...input, pullRequest: 7, updatable: [{ checkId: "menu--page" }] });
     expect(body).not.toContain("**AI (region):**");
     expect(body).toContain("**❓ 1 question has no recorded answer**");
-    expect(body).toContain("[Download the questions](https://github.com/o/r/artifacts/1) and ask your model");
-    expect(body).toContain("npx eyeshine record --from <downloaded file>");
-    expect(body).toContain("Or accept the capture as the new baseline");
-    expect(renderPrComment(run, input)).not.toContain("Or accept the capture");
+    expect(body).toContain("accept it as the new baseline: then there is nothing to ask");
+    expect(body).toContain("```sh\nnpx eyeshine record --pr 7\n```");
+    expect(body).toContain(
+      "Without it, [download the questions](https://github.com/o/r/artifacts/1) and use",
+    );
+    const elsewhere = renderPrComment(run, input);
+    expect(elsewhere).not.toContain("accept it as the new baseline");
+    expect(elsewhere).toContain("[download the questions](https://github.com/o/r/artifacts/1), run this on");
+    expect(elsewhere).toContain("npx eyeshine record --from <downloaded file>");
   });
 
   it("leaves them out of the comments of earlier runs", () => {

@@ -109,11 +109,14 @@ export function formatRunSummary(manifest: RunManifest, runDir: string): string 
   }
   for (const { id, warning } of warningsOf(manifest)) lines.push(`  ⚠ ${id}: ${warning}`);
   const unanswered = unansweredText(manifest);
+  const { ci } = manifest.run;
   if (unanswered !== "")
     lines.push(
-      manifest.run.ci
-        ? `  ? ${unanswered}: download this run and ask your model with "eyeshine record --from <file>"`
-        : `  ? ${unanswered}: ask your model with "eyeshine record"`,
+      ci === undefined
+        ? `  ? ${unanswered}: ask your model with "eyeshine record"`
+        : ci.provider === "github-actions" && ci.pr !== undefined
+          ? `  ? ${unanswered}: ask your model, on your computer, with "eyeshine record --pr ${ci.pr}"`
+          : `  ? ${unanswered}: download this run and ask your model with "eyeshine record --from <file>"`,
     );
   lines.push(`Run: ${runDir}`);
   return lines.join("\n");
