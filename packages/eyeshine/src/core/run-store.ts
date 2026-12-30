@@ -6,6 +6,7 @@
 //                                    variant of its project, see settleVariants
 //   current/claims/<checkId>/        the tests that use an id, one file each (claimId); deleted by finalizeRun
 //   current/<checkId>/...            artifacts of a check (actual.png, diff.png, baseline.png)
+//   current/questions/               the questions without a recorded answer (questions.ts)
 //   runs/<runId>/                    the `current` directory renamed by finalizeRun, plus manifest.json and report.html
 //   latest.json                      { "runId": "...", "manifest": "runs/<runId>/manifest.json" }
 
@@ -16,6 +17,7 @@ import { writeReport } from "../report/html";
 import { createRunId, detectCi } from "./ci";
 import { sha256Hex } from "./hash";
 import { baseCheckId } from "./naming";
+import { pruneQuestions, QUESTIONS_DIR, unansweredKeys } from "./questions";
 import { unusedProjectRules } from "./regions";
 import { applyLedger, readLedger } from "./review";
 import type { ResolvedConfig } from "./schema/config";
@@ -200,7 +202,7 @@ export interface FinalizeOptions {
  * 1. reads `current/run.json` and every `current/checks/*.json` (sorted by check id);
  * 2. attaches review decisions recorded for the same evidence (core/review.ts ledger) and settles the ids of the
  *    projects (settleVariants);
- * 3. builds the manifest `{ schemaVersion: 1, tool: { name: "eyeshine", version }, run: { ...info, finishedAt },
+ * 3. deletes the saved questions of attempts that a retry replaced, and builds the manifest `{ schemaVersion: 1, tool: { name: "eyeshine", version }, run: { ...info, finishedAt },
  *    checks, summary }` and validates it with `RunManifestSchema`;
  * 4. renames `current` to `runs/<runId>` (replacing an existing directory with the same name) and writes
  *    `runs/<runId>/manifest.json` (2-space indented JSON) and `runs/<runId>/report.html` (report/html.ts), so that whoever
@@ -239,6 +241,7 @@ export async function finalizeRun(
     if (a.id > b.id) return 1;
     return 0;
   });
+  await pruneQuestions(join(paths.current, QUESTIONS_DIR), unansweredKeys(reviewed));
   const summary = summarize(reviewed);
   const warnings = options.config ? unusedProjectRules(options.config, reviewed) : [];
 

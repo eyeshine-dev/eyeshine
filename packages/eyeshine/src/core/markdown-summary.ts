@@ -1,5 +1,5 @@
 // Markdown summaries of a run for CI: GitHub job summaries and the sticky pull-request comment.
-import { formatCounts, STATUS_ORDER, statusSymbol, warningsOf } from "./messages";
+import { formatCounts, STATUS_ORDER, statusSymbol, unansweredText, warningsOf } from "./messages";
 import type { RunManifest } from "./schema/manifest";
 import { failingCount } from "./summary";
 
@@ -9,6 +9,8 @@ export const COMMENT_MARKER = "<!-- eyeshine:summary -->";
 export interface MarkdownSummaryOptions {
   /** Link to the full report (for example a CI artifact URL). */
   reportUrl?: string;
+  /** Link to the questions without a recorded answer (a CI artifact with what `eyeshine record --export` writes). */
+  questionsUrl?: string;
   /** Maximum number of rows in the table. Default 50. */
   maxRows?: number;
 }
@@ -48,6 +50,29 @@ export function formatWarnings(manifest: RunManifest): string[] {
 }
 
 /**
+ * Markdown lines saying how to answer, with a model of one's own, the questions that have no recorded answer: [] when
+ * there are none, else "", `**❓ <unansweredText>**`, "", where to download them (`questionsUrl`, else the run) and the
+ * command.
+ */
+export function formatUnanswered(manifest: RunManifest, questionsUrl?: string): string[] {
+  const text = unansweredText(manifest);
+  if (text === "") return [];
+  const what = questionsUrl
+    ? `[Download the questions](${questionsUrl})`
+    : "Download the results of this run (`.eyeshine/runs`)";
+  return [
+    "",
+    `**❓ ${text}**`,
+    "",
+    `${what} and ask your model on your computer, in the folder of the project. Then commit the answers:`,
+    "",
+    "```sh",
+    "npx eyeshine record --from <downloaded file>",
+    "```",
+  ];
+}
+
+/**
  * Markdown summary of a run. Lines (joined with "\n", output ends with "\n"):
  *
  * 1. Heading `## eyeshine — <icon> <headline>`:
@@ -66,7 +91,7 @@ export function formatWarnings(manifest: RunManifest): string[] {
  *      "needs review", " — needs review" is appended
  *      (the details then start with that text when there is no message: "— needs review" without leading space);
  *    - at most `maxRows` rows; when more exist: empty line, then `… and <count> more`.
- * 5. The warnings (formatWarnings).
+ * 5. The questions without a recorded answer (formatUnanswered) and the warnings (formatWarnings).
  */
 export function formatMarkdownSummary(manifest: RunManifest, options: MarkdownSummaryOptions = {}): string {
   const s = manifest.summary;
@@ -112,7 +137,7 @@ export function formatMarkdownSummary(manifest: RunManifest, options: MarkdownSu
       lines.push("", `… and ${rows.length - maxRows} more`);
     }
   }
-  lines.push(...formatWarnings(manifest));
+  lines.push(...formatUnanswered(manifest, options.questionsUrl), ...formatWarnings(manifest));
   return `${lines.join("\n")}\n`;
 }
 

@@ -79,7 +79,8 @@ provider, model and time (or "from the cache"), and the exact request sent.
 
 The try sends the same request the runner sends for that region (same crop, prompt and model) and stores the answer
 in the same verdict cache, so with `ai.cache` on (the default) the next run reuses it; with the cache off the model is
-asked again and may answer differently. Give the region a name: unnamed regions are labelled
+asked again and may answer differently. With [recorded answers](recorded-answers.md) there is no such cache: the answer is
+recorded, and the next run repeats it. Give the region a name: unnamed regions are labelled
 differently in a try and in a run, so they do not share the answer. Code regions that overlap the tried region can
 change the diff image the model sees.
 

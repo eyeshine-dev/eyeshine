@@ -579,3 +579,24 @@ Amends D-024. Found by going through the whole flow on a real pull request (#8).
   there by mistake.
 - **The first version goes from a computer,** because npm only accepts a trusted workflow for a package that exists. The
   release candidate is that version: it lets us follow the whole tutorial from npm before 1.0.
+
+## D-049 — CI asks, and a person's computer answers
+
+Amends D-015 and D-017.
+
+- **Problem:** the tutorial recommends a local model, and GitHub cannot reach it. Recorded answers were the way out, but an
+  answer is found by exact pixels, and macOS and Linux draw text differently: the same change asked for `24758c96…` on a Mac
+  and `f465d3ef…` on Linux. Whoever recorded on a Mac or on Windows got a red CI and no way to fix it.
+- **The run saves the whole question** (`questions/<key>.question.json`: the prompt and the pictures), and `eyeshine record`
+  asks it on another computer. Comparing less strictly was the alternative: an answer for some pixels would then be given
+  for others that nobody has judged.
+- **The question carries its key, and it is computed again** before asking. A question of another version, or a changed one,
+  is refused instead of saving an answer that no test will look for.
+- **One trip:** when a region has no answer, the rescue that would come next is saved too, as if the region had passed.
+- **Without `mode`, it records locally and only replays on CI,** like missing baselines (D-006). Before, copying the example
+  failed on the first run. The demo sets `replay`, because its answers must not change by accident.
+- **No verdict cache with this provider.** The cache answered first and hid that nothing had been recorded: green locally, red
+  on CI, and `record` did not ask again although its description said so.
+- **An answer that cannot be read is not recorded.** Small local models give some, and it would fail on every run.
+- **The action uploads the questions as a ZIP,** because GitHub shows a single JSON file in the browser instead of
+  downloading it. With an earlier eyeshine in the project, which has no `record`, it uploads nothing.

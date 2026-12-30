@@ -3,6 +3,26 @@
 All notable changes to `eyeshine` are listed here. The project follows [Semantic Versioning](https://semver.org);
 design decisions and their reasons are in [DECISIONS.md](DECISIONS.md).
 
+## 1.1.0 — 2026-12-30
+
+A model on your own computer is now enough for pull requests too:
+[Recorded answers](https://eyeshine-dev.github.io/eyeshine/reference/recorded-answers/).
+
+- **New command `eyeshine record`:** your model answers, on your computer, what CI could not ask. `--from` reads the results
+  of CI, from a ZIP or a folder, so it does not matter that you use macOS or Windows and CI uses Linux.
+- A check without a recorded answer saves its question in the run. The terminal, the job summary and the pull-request
+  comment say how to answer it, and the action uploads the questions.
+- **Changed:** without `mode`, the `replay` provider records on your computer and only replays on CI. Before, it never
+  recorded. Set `mode: "replay"` to keep that.
+- `cassetteDir` is optional: `eyeshine/cassettes`.
+- Reports name the model that gave a recorded answer, instead of `replay`.
+- **Fixed:** the verdict cache hid that an answer had not been recorded, so the test passed locally and failed on CI, and the
+  mode `record` did not ask again.
+- **Fixed:** an answer that eyeshine cannot read is no longer recorded.
+- **Fixed:** `eyeshine update` and the review UI can accept a capture that has no baseline yet. They stopped with "it has no
+  comparison evidence"; the box in the pull request did work.
+- The tutorial explains how to use a local model in pull requests, step by step.
+
 ## 1.0.0 — 2026-12-29
 
 First release. `1.0.0-rc.0`, published on the same day to try the whole tutorial from npm, does the same.

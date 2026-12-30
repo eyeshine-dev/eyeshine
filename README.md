@@ -37,7 +37,8 @@
 - **Reviews where you work.** A pull-request comment with the baseline, the new capture and the differences side by side,
   a box for each decision and its own status.
 - **Any model, or none.** OpenAI-compatible endpoints (OpenAI, Ollama, llama.cpp, vLLM, OpenRouter…), Anthropic, Gemini
-  and GitHub Copilot, also with its free plan. Answers can be recorded, so CI needs neither a model nor a key.
+  and GitHub Copilot, also with its free plan. A model on your own computer is enough: its answers are recorded, and CI
+  needs neither a model nor a key.
 
 ## Install
 
@@ -195,9 +196,9 @@ its SDK next to eyeshine: `npm install --save-dev @microsoft/copilot-sdk` (about
   If it rejects a value that you chose, you see its error.
 - Google recommends `1` for Gemini 3, and from Gemini 3.6 Flash on its models ignore any value.
 
-**CI without a model.** Wrap the provider in `{ type: "replay", cassetteDir: "eyeshine/cassettes", record: <provider> }`:
-answers are recorded locally (`EYESHINE_AI_REPLAY=auto`) and replayed in CI. See the demo's
-[`eyeshine.config.ts`](apps/demo/eyeshine.config.ts).
+**Only a model on your computer.** Wrap the provider: `provider: { type: "replay", record: <provider> }`. Your model answers
+on your computer, its answers are saved in `eyeshine/cassettes`, and CI repeats them. When CI has a question without an
+answer, `npx eyeshine record` answers it on your computer: [docs/recorded-answers.md](docs/recorded-answers.md).
 
 **What is sent to the model.** Only when a check differs from its baseline: crops of the changed areas or AI regions
 and, to rescue a check, a reduced copy of the whole capture. `ignore` regions can appear in them; use `stabilize.hide`
@@ -244,6 +245,7 @@ eyeshine compare <baseline.png> <actual.png>   compare two PNG files
 eyeshine report [--single-file <file.html>]    HTML report of a run; as one file, with its images inside
 eyeshine approve | reject | update             review decisions
 eyeshine ui                                    review UI
+eyeshine record [--from <dir|zip>]             your model answers what CI could not ask
 eyeshine eval <dataset.json>                   score a vision model on labelled pairs
 eyeshine mcp                                   MCP server for AI assistants
 eyeshine github [review]                       GitHub Actions integration

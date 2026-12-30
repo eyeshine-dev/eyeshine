@@ -44,5 +44,7 @@ export interface VisionModel {
   readonly model: string;
   /** Temperature chosen by the user; missing with the default one. Answers to another temperature are not reused. */
   readonly temperature?: number;
+  /** The answer that is already recorded, without asking anybody; null when there is none (replay provider only). */
+  recorded?(request: VisionRequest): Promise<VisionResponse | null>;
   complete(request: VisionRequest): Promise<VisionResponse>;
 }

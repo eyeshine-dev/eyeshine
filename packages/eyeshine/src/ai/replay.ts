@@ -2,6 +2,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { hashParts, sha256Hex } from "../core/hash";
+import { parseAiAnswer } from "./answer";
 import type { VisionModel, VisionRequest, VisionResponse } from "./types";
 
 export interface Cassette {
@@ -55,13 +56,34 @@ export function cassetteKey(request: VisionRequest): string {
   return hashParts(parts).slice(0, 24);
 }
 
+/** Nobody has recorded the answer to this question, and the mode does not let the model be asked. */
+export class UnansweredError extends Error {
+  /** Name of the recorded answer that is missing (cassetteKey). */
+  readonly key: string;
+  constructor(key: string, directory: string) {
+    super(`no recorded answer in ${directory}`);
+    this.name = "UnansweredError";
+    this.key = key;
+  }
+}
+
+/** Whether eyeshine understands the answer. One that it does not would fail on every run if it were recorded. */
+function isReadable(text: string): boolean {
+  try {
+    parseAiAnswer(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * VisionModel backed by cassette files `<cassetteDir>/<key>.json` (2-space JSON, trailing newline).
- * - `provider` is "replay"; `model` is `inner?.model ?? "replay"`.
- * - replay: returns the stored `response`; throws `Error("No cassette for request <key> in <cassetteDir>")` when the
- *   file is missing.
+ * - `provider` is "replay"; `model` is `inner?.model ?? "replay"`. Replayed responses name the model that answered.
+ * - replay: returns the stored `response`; throws an UnansweredError when the file is missing.
  * - record: calls `inner.complete(request)`, writes the cassette (directories created, atomic write via temporary file
- *   + rename) with `provider`/`model` of the inner model, and returns the response.
+ *   + rename) with `provider`/`model` of the inner model, and returns the response. An answer that cannot be read is
+ *   returned without writing it.
  * - auto: replay when the file exists, otherwise record when `inner` is set, otherwise the replay error.
  * @throws {TypeError} at creation when mode is "record" and there is no inner model.
  */
@@ -72,12 +94,9 @@ export function createReplayModel(options: ReplayOptions): VisionModel {
     throw new TypeError('createReplayModel: mode "record" requires an inner model');
   }
 
-  async function record(request: VisionRequest, key: string): Promise<VisionResponse> {
-    const model = inner;
-    if (!model) {
-      throw new TypeError("Replay model needs an inner model to record");
-    }
+  async function record(request: VisionRequest, key: string, model: VisionModel): Promise<VisionResponse> {
     const response = await model.complete(request);
+    if (!isReadable(response.text)) return response;
     const texts: string[] = [];
     const images: string[] = [];
     for (const part of request.parts) {
@@ -104,27 +123,25 @@ export function createReplayModel(options: ReplayOptions): VisionModel {
     return response;
   }
 
-  async function complete(request: VisionRequest): Promise<VisionResponse> {
-    const key = cassetteKey(request);
-    if (mode === "record") {
-      return record(request, key);
-    }
-    const file = join(options.cassetteDir, `${key}.json`);
+  async function recorded(request: VisionRequest): Promise<VisionResponse | null> {
     let raw: string;
     try {
-      raw = await readFile(file, "utf8");
+      raw = await readFile(join(options.cassetteDir, `${cassetteKey(request)}.json`), "utf8");
     } catch (error: unknown) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-        throw error;
-      }
-      if (mode === "auto" && inner) {
-        return record(request, key);
-      }
-      throw new Error(`No cassette for request ${key} in ${options.displayDir ?? options.cassetteDir}`);
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
     }
-    const cassette = JSON.parse(raw) as Cassette;
-    return cassette.response;
+    const { model, response } = JSON.parse(raw) as Cassette;
+    return { model, ...response };
   }
 
-  return { provider: "replay", model: inner?.model ?? "replay", complete };
+  async function complete(request: VisionRequest): Promise<VisionResponse> {
+    const known = mode === "record" ? null : await recorded(request);
+    if (known !== null) return known;
+    const key = cassetteKey(request);
+    if (inner && mode !== "replay") return record(request, key, inner);
+    throw new UnansweredError(key, options.displayDir ?? options.cassetteDir);
+  }
+
+  return { provider: "replay", model: inner?.model ?? "replay", recorded, complete };
 }

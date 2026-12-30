@@ -170,6 +170,7 @@ function stickyBody(
   decisions: readonly PrDecision[],
   extra: {
     reportUrl?: string;
+    questionsUrl?: string;
     images: Record<string, CheckImageUrls>;
     updatable: UpdatableEntry[];
     since: string;
@@ -182,6 +183,7 @@ function stickyBody(
     { ...manifest, summary },
     {
       ...(extra.reportUrl ? { reportUrl: extra.reportUrl } : {}),
+      ...(extra.questionsUrl ? { questionsUrl: extra.questionsUrl } : {}),
       sha,
       since: extra.since,
       acceptedList: acceptedList(extra.accepted),
@@ -244,6 +246,7 @@ export async function publishRunReview(
   headSha: string,
   options: FlowOptions & {
     reportUrl?: string;
+    questionsUrl?: string;
     comment?: boolean;
     images?: ImageOptions;
     /** For the links between comments. Default https://github.com */
@@ -280,6 +283,7 @@ export async function publishRunReview(
   const bodyWith = (since: string) =>
     stickyBody(reviewed, headSha, kept, {
       ...(options.reportUrl ? { reportUrl: options.reportUrl } : {}),
+      ...(options.questionsUrl ? { questionsUrl: options.questionsUrl } : {}),
       images: published.urls,
       updatable,
       since,

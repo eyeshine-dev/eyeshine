@@ -120,6 +120,23 @@ describe("formatRunSummary", () => {
     );
   });
 
+  it("says how to answer the questions without a recorded answer, once each", () => {
+    const verdict = { kind: "region", explanation: "e", provider: "p", model: "m", cacheKey: "k" } as const;
+    const asks = (id: string, unanswered: string) => ({
+      ...check(id, "failed"),
+      ai: { verdicts: [{ ...verdict, cached: false, error: "e", unanswered }] },
+    });
+    const run = manifest([asks("a", "k1"), asks("b", "k1")], { ...zero, total: 2, failed: 2 });
+    expect(formatRunSummary(run, "/r")).toContain(
+      '\n  ? 1 question has no recorded answer: ask your model with "eyeshine record"\nRun: /r',
+    );
+    const onCi = { ...run, checks: [asks("a", "k1"), asks("b", "k2")] };
+    onCi.run = { ...run.run, ci: { provider: "gitlab" } };
+    expect(formatRunSummary(onCi, "/r")).toContain(
+      '\n  ? 2 questions have no recorded answer: download this run and ask your model with "eyeshine record --from <file>"\n',
+    );
+  });
+
   it("uses the singular for one check", () => {
     const text = formatRunSummary(manifest([check("a", "passed")], { ...zero, total: 1, passed: 1 }), "dir");
     expect(text).toBe("eyeshine: 1 check — 1 passed\nRun: dir");

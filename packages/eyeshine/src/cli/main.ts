@@ -43,6 +43,7 @@ import { prepareFrom } from "../ui/from";
 import { startUiServer } from "../ui/server";
 import { VERSION } from "../version";
 import { githubContextFromEnv, writeStepSummary } from "./github";
+import { runRecord } from "./record";
 
 export interface CliIo {
   stdout: (text: string) => void;
@@ -64,6 +65,9 @@ Commands:
   compare <baseline.png> <actual.png> [options]   Compare two PNG screenshots
   report [--run <runId>]                          Write the HTML report of a run (latest by default)
          [--single-file <file.html>]              as one file with its images inside, to send it or publish it
+  record [--from <dir|zip>]                       Ask your model what the tests could not, and save its answers: in the
+                                                  latest run, or in the results of another computer (CI)
+         [--export <dir>]                         only copy those questions there, for CI to publish them
   finalize                                        Finalize the current run and write its manifest
   eval <dataset.json> [--runs <n>] [--json <out>] Score the configured vision model on labelled screenshot pairs
   approve <checkId...> | --all-pending [--run <runId>] [--by <name>] [--reason <text>]
@@ -73,8 +77,8 @@ Commands:
   ui [--port <n>] [--open]                        Review UI on http://127.0.0.1 (approve, reject, update)
       [--from <dir|zip>]                          review the runs of a CI artifact (updates write here)
   mcp                                             Read-only MCP server on stdio (for AI assistants)
-  github [--run <runId>] [--report-url <url>] [--no-comment] [--no-images] [--images-branch <name>]
-         [--bot-login <login>] [--status-context <name>]
+  github [--run <runId>] [--report-url <url>] [--questions-url <url>] [--no-comment] [--no-images]
+         [--images-branch <name>] [--bot-login <login>] [--status-context <name>]
                                                   GitHub Actions: job summary, PR comment with images, review status
   github decisions                                Before the tests: fetch the decisions made in the pull request
   github review [--disallow-self-approval] [--bot-login <login>] [--status-context <name>]
@@ -163,6 +167,8 @@ export async function main(argv: readonly string[], io: CliIo): Promise<number> 
         return await runMcp(argv, io);
       case "eval":
         return await runEvalCommand(argv, io);
+      case "record":
+        return await runRecord(argv, io);
       case "finalize":
         return await runFinalize(io);
       default:
@@ -399,6 +405,7 @@ async function runGithub(argv: readonly string[], io: CliIo): Promise<number> {
     options: {
       run: { type: "string" },
       "report-url": { type: "string" },
+      "questions-url": { type: "string" },
       "no-comment": { type: "boolean" },
       "bot-login": { type: "string" },
       "status-context": { type: "string" },
@@ -488,7 +495,10 @@ async function runGithub(argv: readonly string[], io: CliIo): Promise<number> {
     io.stderr("No finalised run found\n");
     return 2;
   }
-  const options = values["report-url"] !== undefined ? { reportUrl: values["report-url"] } : {};
+  const options = {
+    ...(values["report-url"] !== undefined ? { reportUrl: values["report-url"] } : {}),
+    ...(values["questions-url"] !== undefined ? { questionsUrl: values["questions-url"] } : {}),
+  };
   const summary = formatMarkdownSummary(run.manifest, options);
   if (await writeStepSummary(summary, env)) log("Job summary written");
   else io.stdout(summary);
@@ -504,6 +514,7 @@ async function runGithub(argv: readonly string[], io: CliIo): Promise<number> {
       ...flow,
       ctx,
       ...(options.reportUrl ? { reportUrl: options.reportUrl } : {}),
+      ...(options.questionsUrl ? { questionsUrl: options.questionsUrl } : {}),
       comment: values["no-comment"] !== true,
       serverUrl: (env.GITHUB_SERVER_URL || "https://github.com").replace(/\/+$/, ""),
       ...(values["no-images"] === true

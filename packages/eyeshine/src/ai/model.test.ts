@@ -145,14 +145,32 @@ describe("createVisionModel", () => {
       cassetteDir: "cassettes",
       record: { type: "anthropic", model: "c" },
     });
-    const model = createVisionModel(provider, { env: {}, rootDir: dir });
+    const model = createVisionModel(provider, { env: { CI: "true" }, rootDir: dir });
     expect([model.provider, model.model]).toEqual(["replay", "replay"]);
     // Messages name the configured directory, not this machine's absolute path (they end up in reports).
     await expect(model.complete(request)).rejects.toThrow(/ in cassettes$/);
   });
 
+  it("records locally and only replays on CI, unless told otherwise", () => {
+    const record = {
+      type: "openai-compatible",
+      baseURL: "http://localhost:11434/v1",
+      model: "local",
+    } as const;
+    const modelOf = (config: object, env: Record<string, string>) =>
+      createVisionModel(AiProviderSchema.parse({ type: "replay", record, ...config }), { env, rootDir: dir })
+        .model;
+    // Only a provider that can record builds the live model, and then it has its name.
+    expect(modelOf({}, {})).toBe("local");
+    expect(modelOf({}, { CI: "true" })).toBe("replay");
+    expect(modelOf({ mode: "replay" }, {})).toBe("replay");
+    expect(modelOf({ mode: "auto" }, { CI: "true" })).toBe("local");
+    expect(modelOf({}, { CI: "true", EYESHINE_AI_REPLAY: "auto" })).toBe("local");
+  });
+
   it("records through the live provider when EYESHINE_AI_REPLAY asks for it", async () => {
-    const { fetch, calls } = fakeFetch(anthropicAnswer);
+    const text = '{"equivalent":true,"category":"other","confidence":0.9,"explanation":"ok"}';
+    const { fetch, calls } = fakeFetch({ content: [{ type: "text", text }] });
     const provider = AiProviderSchema.parse({
       type: "replay",
       cassetteDir: "cassettes",

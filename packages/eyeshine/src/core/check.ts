@@ -12,12 +12,14 @@ import { findBaseline, writeBaseline } from "./baselines";
 import { evidenceHashOf } from "./evidence";
 import { sha256Hex } from "./hash";
 import { buildCheckId, buildFingerprint, type FingerprintParts } from "./naming";
+import { QUESTIONS_DIR, writeQuestions } from "./questions";
 import { applyOutcomes, loadRegionsFile, projectRules, resolveRegions, unmatchedWarnings } from "./regions";
 import { applyLedger, readLedger } from "./review";
 import { claimId, ensureCheckDir, ensureCurrentRun, type IdOwner, writeCheck } from "./run-store";
 import type { AiVerdict } from "./schema/ai";
 import type { ResolvedConfig } from "./schema/config";
 import type { CheckResult, CheckStatus, ClusterResult, RegionResult } from "./schema/manifest";
+import type { Question } from "./schema/question";
 import type { MeasuredRect, RegionRule } from "./schema/regions";
 
 /** What a runner adapter captured for one check. */
@@ -75,6 +77,8 @@ export interface AiReviewOutcome {
   clusters: ClusterResult[];
   /** True when a human must approve the result (AI rescue under the `review` policy). */
   reviewRequired: boolean;
+  /** Questions without a recorded answer: the run saves them (core/questions.ts). */
+  questions?: readonly Question[];
 }
 
 /** AI layer plugged into runCheck by the runner adapters (see `ai/reviewer`). Must not throw for model failures. */
@@ -502,6 +506,7 @@ async function compareAndRecord(
       evidenceHash,
       decided: decision !== undefined,
     });
+    await writeQuestions(join(runDir, QUESTIONS_DIR), review.questions ?? []);
     let pass = review.pass;
     let note = "";
     if (review.status === "ai-rescued" && review.reviewRequired && decision) {
